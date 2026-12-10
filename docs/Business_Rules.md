@@ -79,10 +79,18 @@ Les règles ci-dessous définissent le comportement métier de l’application i
 
 ### BR-10 — Calcul du montant facturable (`Billing`)
 
-- **Règle :** seules les heures approuvées sont facturables. Le montant d’une déclaration approuvée est égal à sa durée multipliée par le tarif horaire de son affectation. Le montant d’une mission est la somme de ces montants.
-- **Objectif :** calculer les prestations validées sans inclure les heures en attente ou refusées.
-- **Exemple :** 5 heures approuvées à 300 MAD/h donnent 1 500 MAD facturables ; 2 heures en attente à ce tarif ne sont pas incluses.
+- **Règle :** seules les heures approuvées sont facturables. Le montant d'une déclaration approuvée est égal à sa durée multipliée par le tarif horaire de son affectation. Le montant facturable d'une mission correspond à la somme de ces montants.
+- **Objectif :** garantir une facturation exacte des prestations validées, en excluant les heures en attente ou refusées.
+- **Exemple :** 5 heures approuvées à 300 MAD/h donnent 1 500 MAD facturables. Une affectation dont le tarif horaire est de 0 MAD/h ne génère aucun montant facturable.
 - **Précision :** le montant facturable est un montant hors taxes calculé, et non une facture émise, un paiement encaissé, un salaire ou un bénéfice.
+
+### BR-11 — Modification des informations utilisateur (`User Management`)
+
+- **Règle :** seul le responsable (`manager`) est autorisé à modifier les informations des utilisateurs (nom, email, spécialité, rôle, mot de passe, etc.). Il peut réinitialiser leur mot de passe sans fournir l'ancien. Un consultant ne peut modifier aucune information de son compte.
+- **Objectif :** centraliser la gestion des comptes et empêcher toute modification non autorisée.
+- **Message de refus :** « Vous n'êtes pas autorisé à modifier ces informations. »
+- **Exemple :** lorsqu'un consultant oublie son mot de passe, il doit contacter le responsable pour le réinitialiser.
+- **Sécurité :** les mots de passe sont stockés sous forme de hash et ne sont consultables par aucun utilisateur, y compris le responsable.
 
 ## 4. Statuts proposés
 
