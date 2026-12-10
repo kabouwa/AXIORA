@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'required' => 'Le champ :attribute est obligatoire.',
+    'required_if' => 'Le champ :attribute est obligatoire dans ce cas.',
+    'string' => 'Le champ :attribute doit être une chaîne de caractères.',
+    'email' => 'Le champ :attribute doit être une adresse électronique valide.',
+    'uuid' => 'Le champ :attribute doit être un UUID valide.',
+    'confirmed' => 'La confirmation du champ :attribute ne correspond pas.',
+    'min' => ['string' => 'Le champ :attribute doit contenir au moins :min caractères.'],
+    'max' => ['string' => 'Le champ :attribute ne doit pas dépasser :max caractères.'],
+    'unique' => 'Cette valeur de :attribute est déjà utilisée.',
+    'in' => 'La valeur de :attribute est invalide.',
+    'enum' => 'La valeur de :attribute est invalide.',
+    'date_format' => 'Le champ :attribute doit respecter le format :format.',
+    'attributes' => [
+        'name' => 'nom',
+        'email' => 'adresse électronique',
+        'password' => 'mot de passe',
+        'password_confirmation' => 'confirmation du mot de passe',
+        'customer_uuid' => 'client',
+        'mission_uuid' => 'mission',
+        'assignment_uuid' => 'affectation',
+        'consultant_uuid' => 'consultant',
+        'work_date' => 'date de travail',
+        'start_date' => 'date de début',
+        'end_date' => 'date de fin',
+        'title' => 'titre',
+        'status' => 'statut',
+        'rejection_reason' => 'motif du refus',
+    ],
+];

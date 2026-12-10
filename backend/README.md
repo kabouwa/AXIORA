@@ -1,58 +1,79 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# AXIORA — API du cabinet de conseil
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API JSON pour gérer les comptes, les clients, les missions, les affectations et les déclarations de temps. Le responsable traite les déclarations et consulte la facturation calculée en MAD. Le consultant consulte son périmètre et déclare ses heures.
 
-## About Laravel
+## Démarrage local
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Prérequis vérifiés pendant le développement : PHP 8.5 64 bits, Composer 2, Laravel 13 et Sanctum 4. Utiliser MySQL 8.0.16 ou ultérieur avec `pdo_mysql`. Les tests ordinaires utilisent `pdo_sqlite`.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Depuis `backend/`, en PowerShell :
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Créer une base MySQL vide et renseigner ses paramètres `DB_*` dans `.env`. Lancer ensuite :
 
-## Contributing
+```powershell
+php artisan migrate
+php artisan db:seed --class=DemoSeeder
+php artisan serve --host=localhost --port=8000
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Créer `.env` uniquement s’il est absent. Le seeder est facultatif, réservé à `local` ou `testing`, et exige une base métier vide. Utiliser la base appropriée avant d’exécuter les commandes. La définition des colonnes utilisateur est dans la migration de création. Une base déjà migrée avec l’ancien schéma doit être remplacée par une base locale vide pour démarrer avec ce schéma.
 
-## Code of Conduct
+| Compte de démonstration | Rôle |
+| --- | --- |
+| `manager@example.test` | Responsable |
+| `consultant-a@example.test` | Consultant |
+| `consultant-b@example.test` | Consultant |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Les trois comptes locaux utilisent `Axiora-Demo-2026!`. Les comptes de production doivent être provisionnés séparément avec des mots de passe propres à l’environnement.
 
-## Security Vulnerabilities
+## Organisation
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- `routes/api.php` déclare le contrat HTTP. `app/Http` contient les contrôleurs, la validation, les ressources JSON et la vérification de session.
+- `app/Models`, `app/Enums` et `app/Policies` contiennent les relations, les statuts et les contrôles d’accès.
+- `app/Services` coordonne les transactions, la validation métier des déclarations et le calcul facturable.
+- `database/` contient les migrations, les factories et le seeder explicite. `tests/` contient les suites HTTP, arithmétique et de concurrence.
 
-## License
+Relations : client → missions → affectations → déclarations. Un utilisateur consultant possède des affectations et un utilisateur responsable peut examiner des déclarations. Les suppressions de lignes référencées sont restreintes par les clés étrangères. Les réponses utilisent des UUID v4 publics.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Règles métier
+
+| Code | Mise en œuvre |
+| --- | --- |
+| BR-01 | Suppression d’un client refusée dès qu’une mission le référence. |
+| BR-02 | Dates inclusives et cohérentes. Toute déclaration existante doit rester dans la période. |
+| BR-03 | Affectation réservée aux consultants et paire mission–consultant unique. |
+| BR-04 | Déclaration et correction réservées au consultant propriétaire. |
+| BR-05 | Date métier et total journalier de 24 h sur toutes les missions, hors refus. |
+| BR-06 | Examen par un responsable et motif obligatoire en cas de refus. La correction remet la déclaration en attente. |
+| BR-07 | Déclaration approuvée figée. |
+| BR-08 | Transitions explicites planifiée → en cours → terminée, avec clôture impossible tant qu’une déclaration est en attente. |
+| BR-09 | Tarif positif ou nul, identité fixe et tarif/suppression bloqués dès la première déclaration. |
+| BR-10 | Somme des montants approuvés, arrondis ligne par ligne. |
+| BR-11 | Gestion des comptes par un responsable, avec révocation après changement de rôle ou réinitialisation du mot de passe. |
+
+Choix v1 : dates métier à Casablanca, horodatages UTC, décimales sérialisées à deux chiffres, historique conservé sans suppression de déclaration. Une mission terminée est figée, la réaffectation d’un client est bloquée dès la première affectation et la suppression d’une mission exige qu’elle soit ouverte et sans affectations. Un responsable ne peut ni se supprimer ni changer son propre rôle, ce qui protège aussi le dernier responsable. Les comptes liés à des affectations ou examens sont protégés. Les mots de passe exigent confirmation et au moins 12 caractères, dans la limite de 72 octets avec bcrypt.
+
+Les mutations verrouillent d’abord les comptes dans l’ordre de leur clé primaire. Ce verrou commun privilégie la simplicité pour le volume du projet et couvre le total journalier entre missions et les changements de rôle. Les opérations verrouillent ensuite les lignes métier concernées et revalident leur état dans la transaction. Les transactions sont réessayées jusqu’à trois fois en cas d’interblocage. MySQL applique aussi les contraintes numériques et de dates. Les mêmes valeurs sont vérifiées dans le code pour les tests SQLite.
+
+## Vérification
+
+```powershell
+php artisan route:list --path=api
+php artisan test
+php vendor/bin/pint --test
+```
+
+Pour les tests concurrents, utiliser une **base MySQL jetable** nommée `axiora_test` ou `axiora_test_<suffixe>`. Chaque test recrée les tables de cette base. Dans un terminal de test, définir `DB_CONNECTION=mysql`, `DB_DATABASE=axiora_test`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD` et laisser `DB_URL` vide, puis lancer :
+
+```powershell
+$env:AXIORA_MYSQL_RACE_TESTS = '1'
+php artisan test tests/Integration/MySqlConcurrencyTest.php
+```
+
+Le contrat HTTP, la configuration SPA et les exemples sont dans [docs/API.md](docs/API.md). Les tests backend ne remplacent pas les six tests frontend requis par le projet OFPPT.
