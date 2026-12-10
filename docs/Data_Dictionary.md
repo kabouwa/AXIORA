@@ -20,6 +20,7 @@
 | `uuid` | CHAR(36) | Oui | UK | Identifiant public de l’utilisateur. |
 | `name` | VARCHAR(255) | Oui | — | Nom complet de l’utilisateur. |
 | `email` | VARCHAR(255) | Oui | UK | Adresse électronique utilisée pour la connexion. |
+| `phone` | VARCHAR(30) | Non | NULL | Numéro de téléphone de l’utilisateur. |
 | `password` | VARCHAR(255) | Oui | Jamais exposé | Empreinte (hash) du mot de passe. |
 | `role` | ENUM | Oui | `manager`, `consultant` | Rôle déterminant les droits d’accès. |
 | `specialty` | VARCHAR(255) | Non | NULL | Domaine de spécialisation du consultant. |
