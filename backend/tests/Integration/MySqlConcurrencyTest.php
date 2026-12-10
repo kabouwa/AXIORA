@@ -46,7 +46,7 @@ class MySqlConcurrencyTest extends TestCase
         $manager = $this->manager();
         $mission = Mission::factory()->create();
         $consultant = User::factory()->create();
-        $job = $this->job($manager, 'POST', '/api/assignments', [
+        $job = $this->job($manager, 'POST', '/api/v1/assignments', [
             'mission_uuid' => $mission->uuid, 'consultant_uuid' => $consultant->uuid, 'hourly_rate' => '100',
         ]);
 
@@ -57,7 +57,7 @@ class MySqlConcurrencyTest extends TestCase
     public function test_closure_and_submission_cannot_both_succeed(): void
     {
         $assignment = $this->assignment();
-        $close = $this->job($this->manager(), 'PATCH', '/api/missions/'.$assignment->mission->uuid.'/status', ['status' => 'completed']);
+        $close = $this->job($this->manager(), 'PATCH', '/api/v1/missions/'.$assignment->mission->uuid.'/status', ['status' => 'completed']);
         [$submitted, $closed] = $this->race($this->declaration($assignment), $close);
 
         if ($submitted['status'] === 201) {
@@ -73,7 +73,7 @@ class MySqlConcurrencyTest extends TestCase
     public function test_rate_update_and_first_declaration_are_serialized(): void
     {
         $assignment = $this->assignment();
-        $change = $this->job($this->manager(), 'PATCH', '/api/assignments/'.$assignment->uuid, ['hourly_rate' => '75']);
+        $change = $this->job($this->manager(), 'PATCH', '/api/v1/assignments/'.$assignment->uuid, ['hourly_rate' => '75']);
         [$submitted, $changed] = $this->race($this->declaration($assignment), $change);
 
         $this->assertSame(201, $submitted['status']);
@@ -84,7 +84,7 @@ class MySqlConcurrencyTest extends TestCase
     public function test_only_one_of_two_competing_reviews_succeeds(): void
     {
         $timesheet = Timesheet::factory()->for($this->assignment())->create();
-        $url = '/api/timesheets/'.$timesheet->uuid.'/review';
+        $url = '/api/v1/timesheets/'.$timesheet->uuid.'/review';
         $approve = $this->job($this->manager(), 'PATCH', $url, ['status' => 'approved']);
         $reject = $this->job($this->manager(), 'PATCH', $url, ['status' => 'rejected', 'rejection_reason' => 'Incomplet']);
         $this->assertStatuses([200, 409], $this->race($approve, $reject));
@@ -169,7 +169,7 @@ class MySqlConcurrencyTest extends TestCase
 
     private function declaration(Assignment $assignment, string $hours = '1'): array
     {
-        return $this->job($assignment->consultant, 'POST', '/api/timesheets', [
+        return $this->job($assignment->consultant, 'POST', '/api/v1/timesheets', [
             'assignment_uuid' => $assignment->uuid,
             'work_date' => now('Africa/Casablanca')->subDay()->toDateString(),
             'hours' => $hours,

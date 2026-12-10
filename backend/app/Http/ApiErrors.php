@@ -17,18 +17,25 @@ class ApiErrors
 {
     public static function render(Throwable $error, Request $request): ?JsonResponse
     {
-        if (! $request->is('api', 'api/*', 'sanctum/csrf-cookie')) {
+        if (! $request->is('api', 'api/*')) {
             return null;
         }
 
         if ($error instanceof BusinessRule) {
-            return response()->json(['message' => $error->getMessage(), 'code' => $error->rule], $error->status);
+            return response()->json([
+                'success' => false,
+                'message' => $error->getMessage(),
+                'code' => $error->rule,
+                'data' => null,
+            ], $error->status);
         }
 
         if ($error instanceof ValidationException) {
             return response()->json([
+                'success' => false,
                 'message' => 'Les données transmises sont invalides.',
                 'code' => 'VALIDATION_ERROR',
+                'data' => null,
                 'errors' => $error->errors(),
             ], 422);
         }
@@ -42,17 +49,31 @@ class ApiErrors
             default => 500,
         };
         [$code, $message] = match ($status) {
-            400 => ['BAD_REQUEST', 'La requête est incorrecte.'],
+            400 => ['BAD_REQUEST', 'Bad request.'],
             401 => ['AUTH_REQUIRED', 'Veuillez vous connecter.'],
             403 => ['FORBIDDEN', 'Cette opération est interdite.'],
             404 => ['NOT_FOUND', 'Ressource introuvable.'],
-            405 => ['METHOD_NOT_ALLOWED', 'Cette méthode est interdite.'],
+            405 => ['METHOD_NOT_ALLOWED', 'This HTTP method is not supported for this endpoint.'],
             409 => ['CONFLICT', 'Les données sont liées à une ressource ou existent déjà.'],
-            419 => ['CSRF_REQUIRED', 'Le jeton CSRF est absent ou expiré.'],
             429 => ['TOO_MANY_ATTEMPTS', 'Trop de requêtes. Réessayez plus tard.'],
             default => ['REQUEST_FAILED', 'La requête n’a pas pu être traitée.'],
         };
 
-        return response()->json(['message' => $message, 'code' => $code], $status, $error instanceof HttpExceptionInterface ? $error->getHeaders() : []);
+        if ($code === 'REQUEST_FAILED' && config('app.debug')) {
+            return null;
+        }
+
+        $authorization = $error instanceof AuthorizationException ? $error : $error->getPrevious();
+        if ($status === 403 && $authorization instanceof AuthorizationException && $authorization->response()?->code()) {
+            $code = $authorization->response()->code();
+            $message = $authorization->getMessage();
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => $message,
+            'code' => $code,
+            'data' => null
+        ], $status, $error instanceof HttpExceptionInterface ? $error->getHeaders() : []);
     }
 }

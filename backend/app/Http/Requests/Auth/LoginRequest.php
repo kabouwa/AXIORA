@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -43,11 +44,13 @@ class LoginRequest extends FormRequest
      *
      * @throws ValidationException
      */
-    public function authenticate(): void
+    public function authenticate(): User
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $guard = Auth::guard('web');
+
+        if (! $guard->once($this->only('email', 'password'))) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -56,6 +59,8 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        return $guard->user();
     }
 
     /**
@@ -93,7 +98,7 @@ class LoginRequest extends FormRequest
         $email = $this->input('email');
 
         $user = is_string($email) && $email !== ''
-            ? Auth::getProvider()->retrieveByCredentials(['email' => $email])
+            ? Auth::guard('web')->getProvider()->retrieveByCredentials(['email' => $email])
             : null;
 
         return $this->throttleKey = $user

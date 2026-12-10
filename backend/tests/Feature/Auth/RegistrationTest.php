@@ -11,7 +11,7 @@ class RegistrationTest extends TestCase
 
     public function test_registration_is_unavailable(): void
     {
-        $this->postJson('/api/register')->assertNotFound();
+        $this->postJson('/api/v1/register')->assertNotFound();
         $this->postJson('/register')->assertNotFound();
     }
 }

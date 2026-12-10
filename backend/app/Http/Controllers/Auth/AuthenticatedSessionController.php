@@ -15,7 +15,7 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): Response
     {
-        $request->authenticate();
+        Auth::guard('web')->login($request->authenticate(), $request->boolean('remember'));
 
         $request->session()->regenerate();
 

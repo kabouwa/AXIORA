@@ -10,10 +10,39 @@ use App\Models\Timesheet;
 use App\Models\User;
 use App\Support\BusinessRule;
 use App\Support\Hundredths;
+use Illuminate\Support\Facades\DB;
 
-class TimesheetWorkflow
+class TimesheetService
 {
-    public function save(User $consultant, Assignment $assignment, array $data, ?Timesheet $existing): Timesheet
+    public function store(User $actor, array $data): Timesheet
+    {
+        return DB::transaction(function () use ($actor, $data): Timesheet {
+            $actor = $actor->lockForApiWrite();
+            $assignment = $actor->assignments()->where('uuid', $data['assignment_uuid'])->first();
+            BusinessRule::require($assignment !== null, 'BR-04', 'Vous ne pouvez pas déclarer des heures pour cette mission ou pour un autre consultant.', 404);
+            unset($data['assignment_uuid']);
+
+            return $this->save($actor, $assignment, $data, null);
+        }, 3);
+    }
+
+    public function update(User $actor, Timesheet $timesheet, array $data): Timesheet
+    {
+        return DB::transaction(function () use ($actor, $timesheet, $data): Timesheet {
+            $actor = $actor->lockForApiWrite();
+
+            return $this->save($actor, $timesheet->assignment, $data, $timesheet);
+        }, 3);
+    }
+
+    public function review(User $actor, Timesheet $timesheet, TimesheetStatus $status, ?string $reason): Timesheet
+    {
+        return DB::transaction(function () use ($actor, $timesheet, $status, $reason): Timesheet {
+            return $this->applyReview($actor->lockForApiWrite(), $timesheet, $status, $reason);
+        }, 3);
+    }
+
+    private function save(User $consultant, Assignment $assignment, array $data, ?Timesheet $existing): Timesheet
     {
         $mission = Mission::query()->lockForUpdate()->findOrFail($assignment->mission_id);
         $assignment = Assignment::query()->lockForUpdate()->findOrFail($assignment->id);
@@ -52,7 +81,7 @@ class TimesheetWorkflow
         return $assignment->timesheets()->create($data);
     }
 
-    public function review(User $manager, Timesheet $timesheet, TimesheetStatus $status, ?string $reason): Timesheet
+    private function applyReview(User $manager, Timesheet $timesheet, TimesheetStatus $status, ?string $reason): Timesheet
     {
         $assignment = $timesheet->assignment;
         Mission::query()->lockForUpdate()->findOrFail($assignment->mission_id);

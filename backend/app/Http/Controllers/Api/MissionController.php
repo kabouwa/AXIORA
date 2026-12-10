@@ -3,153 +3,104 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\MissionStatus;
-use App\Enums\TimesheetStatus;
 use App\Enums\UserRole;
-use App\Http\Requests\ApiInput;
+use App\Http\Requests\ChangeMissionStatusRequest;
+use App\Http\Requests\StoreMissionRequest;
+use App\Http\Requests\UpdateMissionRequest;
 use App\Http\Resources\MissionResource;
-use App\Models\Customer;
 use App\Models\Mission;
-use App\Models\Timesheet;
-use App\Services\MissionBilling;
-use App\Support\BusinessRule;
-use Illuminate\Database\Eloquent\Builder;
+use App\Services\BillingService;
+use App\Services\MissionService;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
-class MissionController extends BusinessController
+class MissionController
 {
-    public function index(Request $request)
+    use AuthorizesRequests;
+
+    public function index(Request $request): JsonResponse
     {
+        $this->authorize('viewAny', Mission::class);
         $query = Mission::query()->with('customer')->orderBy('id');
         if ($request->user()->role === UserRole::Consultant) {
             $query->whereHas('assignments', fn ($query) => $query->where('consultant_id', $request->user()->id));
         }
 
-        return MissionResource::collection($query->get());
+        return response()->json([
+            'success' => true,
+            'message' => 'Missions récupérées.',
+            'data' => MissionResource::collection($query->get())->resolve(),
+        ]);
     }
 
-    public function show(Request $request, Mission $mission): MissionResource
+    public function show(Mission $mission): JsonResponse
     {
-        $this->visible($request, $mission);
+        $this->authorize('view', $mission);
 
-        return new MissionResource($mission->load('customer'));
+        return response()->json([
+            'success' => true,
+            'message' => 'Mission récupérée.',
+            'data' => new MissionResource($mission->load('customer')),
+        ]);
     }
 
-    public function store(ApiInput $request): MissionResource
+    public function store(StoreMissionRequest $request, MissionService $service): JsonResponse
     {
-        $this->manager($request);
-        $data = $this->input($request);
+        $this->authorize('create', Mission::class);
+        $mission = $service->store($request->user(), $request->validated());
 
-        return $this->writes->run($request->user(), function () use ($data) {
-            $this->checkDates($data['start_date'], $data['end_date']);
-            $customer = $this->reference(Customer::class, 'customer_uuid', $data['customer_uuid']);
-            unset($data['customer_uuid']);
-            $mission = $customer->missions()->create($data + ['status' => MissionStatus::Planned]);
-
-            return new MissionResource($mission->setRelation('customer', $customer));
-        });
+        return response()->json([
+            'success' => true,
+            'message' => 'Mission créée.',
+            'data' => new MissionResource($mission),
+        ], 201);
     }
 
-    public function update(ApiInput $request, Mission $mission): MissionResource
+    public function update(UpdateMissionRequest $request, Mission $mission, MissionService $service): JsonResponse
     {
-        $this->manager($request);
-        $data = $this->input($request, true);
+        $this->authorize('update', $mission);
+        $mission = $service->update($request->user(), $mission, $request->validated());
 
-        return $this->writes->run($request->user(), function () use ($mission, $data) {
-            $mission = $this->locked($mission);
-            $this->requireOpen($mission);
-            $start = $data['start_date'] ?? $mission->start_date->toDateString();
-            $end = $data['end_date'] ?? $mission->end_date->toDateString();
-            $this->checkDates($start, $end);
-            BusinessRule::require(
-                ! $this->timesheets($mission)->where(fn ($q) => $q->whereDate('work_date', '<', $start)->orWhereDate('work_date', '>', $end))->exists(),
-                'BR-02',
-                'Les nouvelles dates excluent une déclaration existante.',
-            );
-            if (isset($data['customer_uuid'])) {
-                $customer = $this->reference(Customer::class, 'customer_uuid', $data['customer_uuid']);
-                BusinessRule::require($customer->id === $mission->customer_id || ! $mission->assignments()->exists(), 'BR-08', 'Le client ne peut plus être changé après une affectation.');
-                $data['customer_id'] = $customer->id;
-                unset($data['customer_uuid']);
-            }
-            $mission->update($data);
-
-            return new MissionResource($mission->load('customer'));
-        });
+        return response()->json([
+            'success' => true,
+            'message' => 'Mission mise à jour.',
+            'data' => new MissionResource($mission),
+        ]);
     }
 
-    public function status(ApiInput $request, Mission $mission): MissionResource
+    public function destroy(Request $request, Mission $mission, MissionService $service): JsonResponse
     {
-        $this->manager($request);
-        $status = MissionStatus::from($request->fields(['status' => ['required', Rule::enum(MissionStatus::class)]])['status']);
+        $this->authorize('delete', $mission);
+        $service->destroy($request->user(), $mission);
 
-        return $this->writes->run($request->user(), function () use ($mission, $status) {
-            $mission = $this->locked($mission);
-            $next = match ($mission->status) {
-                MissionStatus::Planned => MissionStatus::InProgress,
-                MissionStatus::InProgress => MissionStatus::Completed,
-                MissionStatus::Completed => null,
-            };
-            BusinessRule::require($next === $status, 'BR-08', 'Cette transition de statut est interdite.');
-            if ($status === MissionStatus::Completed) {
-                BusinessRule::require(
-                    ! $this->timesheets($mission)->where('status', TimesheetStatus::Pending)->exists(),
-                    'BR-08',
-                    'Validez ou refusez les déclarations en attente avant de clôturer cette mission.',
-                );
-            }
-            $mission->update(['status' => $status]);
-
-            return new MissionResource($mission->load('customer'));
-        });
+        return response()->json([
+            'success' => true,
+            'message' => 'Mission supprimée.',
+            'data' => null,
+        ]);
     }
 
-    public function destroy(Request $request, Mission $mission)
+    public function status(ChangeMissionStatusRequest $request, Mission $mission, MissionService $service): JsonResponse
     {
-        $this->manager($request);
+        $this->authorize('changeStatus', $mission);
+        $mission = $service->status($request->user(), $mission, MissionStatus::from($request->validated('status')));
 
-        return $this->writes->run($request->user(), function () use ($mission) {
-            $mission = $this->locked($mission);
-            $this->requireOpen($mission);
-            BusinessRule::require(! $mission->assignments()->exists(), 'BR-08', 'Cette mission possède des affectations.');
-            $mission->delete();
-
-            return response()->noContent();
-        });
+        return response()->json([
+            'success' => true,
+            'message' => 'Statut mis à jour.',
+            'data' => new MissionResource($mission),
+        ]);
     }
 
-    public function billing(Request $request, Mission $mission, MissionBilling $billing)
+    public function billing(Mission $mission, BillingService $billing): JsonResponse
     {
-        $this->manager($request);
+        $this->authorize('billing', $mission);
 
-        return response()->json(['data' => $billing->calculate($mission)]);
-    }
-
-    private function timesheets(Mission $mission): Builder
-    {
-        return Timesheet::query()->whereHas('assignment', fn ($query) => $query->whereBelongsTo($mission));
-    }
-
-    private function requireOpen(Mission $mission): void
-    {
-        BusinessRule::require($mission->status !== MissionStatus::Completed, 'BR-08', 'Cette mission est terminée.');
-    }
-
-    private function checkDates(string $start, string $end): void
-    {
-        BusinessRule::require($end >= $start, 'BR-02', 'La date de fin ne peut pas être antérieure à la date de début.', 422);
-    }
-
-    private function input(ApiInput $request, bool $partial = false): array
-    {
-        $required = $partial ? ['sometimes', 'required'] : ['required'];
-
-        return $request->fields([
-            'customer_uuid' => [...$required, 'uuid'],
-            'title' => [...$required, 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:16000'],
-            'start_date' => [...$required, 'date_format:Y-m-d'],
-            'end_date' => [...$required, 'date_format:Y-m-d'],
+        return response()->json([
+            'success' => true,
+            'message' => 'Facturation calculée.',
+            'data' => $billing->calculate($mission),
         ]);
     }
 }

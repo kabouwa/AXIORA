@@ -94,3 +94,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Activate the `deploying-to-cloud` skill whenever deploying to Laravel Cloud, configuring Cloud environments or resources, using the Cloud CLI, or troubleshooting Cloud deployments.
 
 </laravel-boost-guidelines>
+
+## JSON response formatting
+
+Write each response array entry on its own line. Indent each array level by four spaces and align its closing bracket with the opening statement. Keep the HTTP status and optional headers after the closing bracket. For error envelopes, order the existing fields as success, message, code, data, then field errors when present.

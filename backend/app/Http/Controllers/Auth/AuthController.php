@@ -14,8 +14,6 @@ class AuthController extends Controller
     {
         $user = $request->authenticate();
 
-        $user->load('roles');
-
         $token = $user->createToken(
             'auth-token',
             ['*'],
@@ -40,7 +38,7 @@ class AuthController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'User profile retrieved successfully.',
-            'data' => new UserResource($user->load('roles')),
+            'data' => new UserResource($user),
         ], 200);
     }
 

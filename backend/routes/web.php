@@ -2,8 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return response()->json([
+const REQ_PER_MINUTES = 10;
+
+Route::middleware('throttle:'.REQ_PER_MINUTES.',1')->group(function () {
+    Route::any('/', fn () => response()->json([
         'success' => true,
         'message' => 'Welcome to '.config('app.name').' API V1 !',
         'data' => [
@@ -14,6 +16,13 @@ Route::get('/', function () {
             'debug' => config('app.debug'),
             'status' => 'operational',
         ],
-    ], 200);
+    ], 200))->name('about');
 
-})->middleware('throttle:30,1')->name('about');
+    Route::any('/health', fn () => response()->json([
+        'success' => true,
+        'message' => 'Service disponible.',
+        'data' => [
+            'status' => 'ok'
+        ],
+    ], 200))->name('health');
+});

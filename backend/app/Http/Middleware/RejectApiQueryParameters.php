@@ -11,6 +11,8 @@ class RejectApiQueryParameters
 {
     public function handle(Request $request, Closure $next): Response
     {
+        app()->setLocale('fr');
+
         if ($request->query->count() > 0) {
             throw ValidationException::withMessages(['query' => ['Cette API ne prend pas en charge les paramètres de requête.']]);
         }

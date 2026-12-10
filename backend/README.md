@@ -18,7 +18,7 @@ Créer une base MySQL vide et renseigner ses paramètres `DB_*` dans `.env`. Lan
 
 ```powershell
 php artisan migrate
-php artisan db:seed --class=DemoSeeder
+php artisan db:seed
 php artisan serve --host=localhost --port=8000
 ```
 
@@ -28,13 +28,12 @@ Créer `.env` uniquement s’il est absent. Le seeder est facultatif, réservé 
 | --- | --- |
 | `manager@example.test` | Responsable |
 | `consultant-a@example.test` | Consultant |
-| `consultant-b@example.test` | Consultant |
 
-Les trois comptes locaux utilisent `Axiora-Demo-2026!`. Les comptes de production doivent être provisionnés séparément avec des mots de passe propres à l’environnement.
+Les deux comptes fixes et les treize comptes générés utilisent `Axiora-Demo-2026!`. Les comptes de production doivent être provisionnés séparément avec des mots de passe propres à l’environnement.
 
 ## Organisation
 
-- `routes/api.php` déclare le contrat HTTP. `app/Http` contient les contrôleurs, la validation, les ressources JSON et la vérification de session.
+- `routes/api.php` déclare le contrat HTTP. `app/Http` contient les contrôleurs, la validation, les ressources JSON et l’authentification Bearer.
 - `app/Models`, `app/Enums` et `app/Policies` contiennent les relations, les statuts et les contrôles d’accès.
 - `app/Services` coordonne les transactions, la validation métier des déclarations et le calcul facturable.
 - `database/` contient les migrations, les factories et le seeder explicite. `tests/` contient les suites HTTP, arithmétique et de concurrence.
@@ -61,6 +60,10 @@ Choix v1 : dates métier à Casablanca, horodatages UTC, décimales sérialis�
 
 Les mutations verrouillent d’abord les comptes dans l’ordre de leur clé primaire. Ce verrou commun privilégie la simplicité pour le volume du projet et couvre le total journalier entre missions et les changements de rôle. Les opérations verrouillent ensuite les lignes métier concernées et revalident leur état dans la transaction. Les transactions sont réessayées jusqu’à trois fois en cas d’interblocage. MySQL applique aussi les contraintes numériques et de dates. Les mêmes valeurs sont vérifiées dans le code pour les tests SQLite.
 
+## Documentation interactive
+
+Avec `APP_DEBUG=true`, ouvrir `/docs/api`. Le document OpenAPI est disponible à `/docs/api.json`. Les deux routes renvoient `404` lorsque le mode debug est désactivé.
+
 ## Vérification
 
 ```powershell
@@ -76,4 +79,4 @@ $env:AXIORA_MYSQL_RACE_TESTS = '1'
 php artisan test tests/Integration/MySqlConcurrencyTest.php
 ```
 
-Le contrat HTTP, la configuration SPA et les exemples sont dans [docs/API.md](docs/API.md). Les tests backend ne remplacent pas les six tests frontend requis par le projet OFPPT.
+Le contrat HTTP, la configuration Bearer et les exemples sont dans [docs/API.md](docs/API.md). Les tests backend ne remplacent pas les six tests frontend requis par le projet OFPPT.

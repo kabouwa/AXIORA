@@ -12,7 +12,7 @@ class PasswordResetTest extends TestCase
     public function test_self_service_password_reset_is_unavailable(): void
     {
         foreach (['forgot-password', 'reset-password'] as $path) {
-            $this->postJson('/api/'.$path)->assertNotFound();
+            $this->postJson('/api/v1/'.$path)->assertNotFound();
             $this->postJson('/'.$path)->assertNotFound();
         }
     }

@@ -2,73 +2,74 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Requests\ApiInput;
+use App\Http\Requests\StoreCustomerRequest;
+use App\Http\Requests\UpdateCustomerRequest;
 use App\Http\Resources\CustomerResource;
 use App\Models\Customer;
-use App\Support\BusinessRule;
+use App\Services\CustomerService;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class CustomerController extends BusinessController
+class CustomerController
 {
-    public function index(Request $request)
-    {
-        $this->manager($request);
+    use AuthorizesRequests;
 
-        return CustomerResource::collection(Customer::query()->orderBy('id')->get());
+    public function index(): JsonResponse
+    {
+        $this->authorize('viewAny', Customer::class);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Clients récupérés.',
+            'data' => CustomerResource::collection(Customer::query()->orderBy('id')->get())->resolve(),
+        ]);
     }
 
-    public function show(Request $request, Customer $customer): CustomerResource
+    public function show(Customer $customer): JsonResponse
     {
-        $this->manager($request);
+        $this->authorize('view', $customer);
 
-        return new CustomerResource($customer);
+        return response()->json([
+            'success' => true,
+            'message' => 'Client récupéré.',
+            'data' => new CustomerResource($customer),
+        ]);
     }
 
-    public function store(ApiInput $request)
+    public function store(StoreCustomerRequest $request, CustomerService $service): JsonResponse
     {
-        $this->manager($request);
-        $data = $this->input($request);
+        $this->authorize('create', Customer::class);
+        $customer = $service->store($request->user(), $request->validated());
 
-        return $this->writes->run($request->user(), fn () => new CustomerResource(Customer::create($data)));
+        return response()->json([
+            'success' => true,
+            'message' => 'Client créé.',
+            'data' => new CustomerResource($customer),
+        ], 201);
     }
 
-    public function update(ApiInput $request, Customer $customer): CustomerResource
+    public function update(UpdateCustomerRequest $request, Customer $customer, CustomerService $service): JsonResponse
     {
-        $this->manager($request);
-        $data = $this->input($request, true);
+        $this->authorize('update', $customer);
+        $customer = $service->update($request->user(), $customer, $request->validated());
 
-        return $this->writes->run($request->user(), function () use ($customer, $data) {
-            $customer = $this->locked($customer);
-            $customer->update($data);
-
-            return new CustomerResource($customer);
-        });
+        return response()->json([
+            'success' => true,
+            'message' => 'Client mis à jour.',
+            'data' => new CustomerResource($customer),
+        ]);
     }
 
-    public function destroy(Request $request, Customer $customer)
+    public function destroy(Request $request, Customer $customer, CustomerService $service): JsonResponse
     {
-        $this->manager($request);
+        $this->authorize('delete', $customer);
+        $service->destroy($request->user(), $customer);
 
-        return $this->writes->run($request->user(), function () use ($customer) {
-            $customer = $this->locked($customer);
-            BusinessRule::require(! $customer->missions()->exists(), 'BR-01', 'Impossible de supprimer ce client : il possède des missions associées.');
-            $customer->delete();
-
-            return response()->noContent();
-        });
-    }
-
-    private function input(ApiInput $request, bool $partial = false): array
-    {
-        $required = $partial ? ['sometimes', 'required'] : ['required'];
-
-        return $request->fields([
-            'name' => [...$required, 'string', 'max:255'],
-            'email' => [...$required, 'email', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'address' => ['nullable', 'string', 'max:16000'],
-            'contact_person' => ['nullable', 'string', 'max:255'],
-            'industry' => ['nullable', 'string', 'max:150'],
+        return response()->json([
+            'success' => true,
+            'message' => 'Client supprimé.',
+            'data' => null,
         ]);
     }
 }

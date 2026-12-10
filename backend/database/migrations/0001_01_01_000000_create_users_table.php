@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('password');
             $table->enum('role', ['manager', 'consultant']);
             $table->string('specialty')->nullable();
+            $table->string('phone', 30)->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

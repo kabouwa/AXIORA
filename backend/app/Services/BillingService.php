@@ -7,7 +7,7 @@ use App\Models\Mission;
 use App\Models\Timesheet;
 use App\Support\Hundredths;
 
-class MissionBilling
+class BillingService
 {
     public function calculate(Mission $mission): array
     {
