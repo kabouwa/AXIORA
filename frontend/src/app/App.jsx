@@ -1,12 +1,8 @@
+import AppRoutes from "@/app/routes/AppRoutes"
 
-
-function App() {
+export default function App() {
 
   return (
-    <div>
-      Hello AXIORA
-    </div>
+    <AppRoutes />
   )
 }
-
-export default App

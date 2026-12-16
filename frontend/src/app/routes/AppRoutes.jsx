@@ -1,0 +1,29 @@
+import { paths } from "@/app/routes/paths";
+import AppLayout from "@/components/admin/AppLayout";
+import PublicLayout from "@/components/public/PublicLayout";
+import Dashboard from "@/pages/Dashboard";
+import NotFound from "@/pages/errors/NotFound";
+import Home from "@/pages/Home";
+import Login from "@/pages/Login";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+
+
+export default function AppRoutes() {
+    return (
+        <BrowserRouter>
+            <Routes>
+                <Route element={<AppLayout />}>
+                    <Route path={paths.dashboard} element={<Dashboard />} />
+                </Route>
+
+                <Route element={<PublicLayout />}>
+                    <Route path={paths.home} element={<Home />} />
+                    <Route path={paths.login} element={<Login />} />
+
+                    <Route path="*" element={<NotFound />} />
+                </Route>
+
+            </Routes>
+        </BrowserRouter>
+    )
+}
