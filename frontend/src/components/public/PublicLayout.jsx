@@ -3,7 +3,7 @@ import Header from "./Header";
 
 
 
-export default function Layout() {
+export default function PublicLayout() {
     return (
         <div>
             <Header />

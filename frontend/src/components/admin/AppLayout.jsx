@@ -1,7 +1,7 @@
 import Header from "./Header";
 import Navbar from "./Navbar";
 
-export default function Layout() {
+export default function AppLayout() {
     return (
         <div>
             <Navbar />
