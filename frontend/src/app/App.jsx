@@ -1,9 +1,12 @@
 
 
-export default function App() { 
-    return (
-        <div>
-            Hello World !
-        </div>
-    )
+function App() {
+
+  return (
+    <div>
+      Hello AXIORA
+    </div>
+  )
 }
+
+export default App
