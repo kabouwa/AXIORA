@@ -1,9 +1,39 @@
+import { paths } from "@/app/routes/paths";
+import MenuIcon from "@/assets/icons/Menu";
+import { images } from "@/assets/images/images";
+import { ArrowRight } from "lucide-react";
+import { Container, Image, Nav, Navbar, NavbarBrand } from "react-bootstrap";
+import { Link } from "react-router-dom";
 
 
 export default function Header() {
     return (
-        <div>
-            Public Header
-        </div>
+        <header className="border-bottom bg-surface">
+            <Navbar expand="lg">
+                <Container>
+                    <NavbarBrand as={Link} to={paths.home} className="d-flex align-items-center gap-2">
+                        <Image src={images.logoSymbol} alt="Axiora Logo" style={{ width: '30px' }} />
+                        <span className="fw-bold">AXIORA</span>
+                    </NavbarBrand>
+
+                    <Navbar.Toggle aria-controls="navbar-links" className="border-0" >
+                        <MenuIcon />
+                    </Navbar.Toggle>
+
+                    <Navbar.Collapse id="navbar-links">
+                        <Nav className="ms-auto align-items-start align-items-lg-center gap-2">
+                            <Link to={paths.home} className="text-decoration-none text-primary btn">
+                                Accueil
+                            </Link>
+
+                            <Link to={paths.dashboard} className="btn btn-primary w-100">
+                                Espace de gestion <ArrowRight strokeWidth={2.5} />
+                            </Link>
+   
+                        </Nav>
+                    </Navbar.Collapse>
+                </Container>
+            </Navbar>
+        </header>
     )
 }

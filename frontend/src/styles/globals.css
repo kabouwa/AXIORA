@@ -1,0 +1,27 @@
+:root {
+    --primary: #0078B5;
+    --secondary: #08ACD8;
+    --brand-blue: #0098D4;
+    --deep-blue: #055A89;
+    
+    --bs-dark-rgb: 15, 23, 42;
+    --dark: #0F172A;
+    --background: #F8FAFC;
+    --surface: #FFFFFF;
+    --border: #E2E8F0;
+
+    --font-family: 'Plus Jakarta Sans', sans-serif;
+
+    --bs-body-font-family: var(--font-family);
+    --bs-body-bg: var(--background);
+    --bs-body-color: var(--dark);
+    --bs-border-color: var(--border);
+    --bs-primary: var(--primary);
+    --bs-primary-rgb: 0, 120, 181;
+    --bs-dark: var(--dark);
+
+    --slate-300: #CBD5E1;
+    --slate-400: #94A3B8;
+    --slate-500: #64748B;
+    --slate-700: #334155;
+}

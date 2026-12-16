@@ -1,0 +1,28 @@
+/* Slate 300 - 700 */
+.text-slate-300 {
+    color: var(--slate-300);
+}
+
+.text-slate-400 {
+    color: var(--slate-400);
+}
+
+.text-slate-500 {
+    color: var(--slate-500);
+}
+
+.border-slate-700 {
+    border-color: var(--slate-700) !important;
+}
+
+.bg-surface {
+    background-color: var(--surface);
+}
+
+.bg-background {
+    background-color: var(--background);
+}
+
+.hover-text-secondary:hover {
+    color: var(--secondary);
+}

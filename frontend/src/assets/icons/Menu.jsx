@@ -1,0 +1,9 @@
+
+
+export default function MenuIcon() {
+    return (
+        <svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" data-d-component="icon" style={{ color: "rgb(15, 23, 42)", fontSize: "25px" }} >
+            <path d="M3 8a1 1 0 0 1 1-1h16a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1Zm0 8a1 1 0 0 1 1-1h10a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1Z" />
+        </svg>
+    )
+}
