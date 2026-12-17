@@ -8,7 +8,7 @@ use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
 
-Route::prefix('v1')->middleware('throttle:10,1')->group(function (): void {
+Route::prefix('v1')->middleware('throttle:20,1')->group(function (): void {
     require __DIR__.'/auth.php';
 
     Route::middleware('auth:sanctum')->group(function (): void {

@@ -2,9 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 
-const REQ_PER_MINUTES = 10;
 
-Route::middleware('throttle:'.REQ_PER_MINUTES.',1')->group(function () {
+Route::middleware('throttle:10,1')->group(function () {
     Route::any('/', fn () => response()->json([
         'success' => true,
         'message' => 'Welcome to '.config('app.name').' API V1 !',
