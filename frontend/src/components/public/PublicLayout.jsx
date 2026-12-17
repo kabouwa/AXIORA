@@ -5,7 +5,7 @@ import { Container } from "react-bootstrap";
 
 export default function PublicLayout() {
     return (
-        <div>
+        <div className=" bg-mesh">
             <Header />
 
             <Container as={'main'} className="py-5">

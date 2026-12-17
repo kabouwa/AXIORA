@@ -27,7 +27,7 @@ function ApproachStep({ icon: Icon, title, description, number }) {
 
 export default function Approach() {
     return (
-        <section className="bg-background py-5" id="approach">
+        <section className="py-5" id="approach">
             <Container className="py-lg-5">
                 <div className="text-center mb-5">
                     <span className="text-primary fw-semibold text-uppercase small">

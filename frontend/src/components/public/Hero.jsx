@@ -5,7 +5,7 @@ import { Col, Container, Image, Row } from "react-bootstrap";
 
 export default function Hero() {
     return (
-        <section className="bg-background py-5" id="hero">
+        <section className=" py-5" id="hero">
             <Container className="py-lg-5">
                 <Row className="align-items-center g-5">
                     <Col xs={12} lg={6}>
