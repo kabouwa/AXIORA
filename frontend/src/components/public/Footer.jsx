@@ -1,7 +1,9 @@
 import { paths } from "@/app/routes/paths";
 import { images } from "@/assets/images/images";
+import { services } from "@/data/services";
 import { Col, Container, Image, Row } from "react-bootstrap";
 import { Link } from "react-router-dom";
+
 
 export default function Footer() {
     return (
@@ -15,7 +17,7 @@ export default function Footer() {
                                 <span className="fw-bold text-white fs-2">AXIORA</span>
                             </Link>
                             <p className="text-slate-300">
-                                Une solution de gestion conçue pour simplifier le quotidien des cabinets de conseil.
+                                Cabinet de conseil dédié à l'accompagnement des entreprises, à leur transformation et à l'amélioration de leurs performances.
                             </p>
                         </div>
                     </Col>
@@ -37,12 +39,13 @@ export default function Footer() {
 
                     <Col xs={6} md={4}>
                         <div>
-                            <h5 className="text-white fw-medium">Fonctionnalités</h5>
+                            <h5 className="text-white fw-medium">Nos expertises</h5>
                             <ul className="d-flex flex-column gap-2 text-slate-300 list-unstyled mb-0">
-                                <li>Gestion des clients</li>
-                                <li>Suivi des missions</li>
-                                <li>Gestion des consultants</li>
-                                <li>Suivi des heures</li>
+                                {services.map(service => (
+                                    <li key={service.title}>
+                                        {service.title}
+                                    </li>
+                                ))}
                             </ul>
                         </div>
                     </Col>
@@ -58,7 +61,6 @@ export default function Footer() {
                         Conçu et développé par <span className="text-white fw-medium">Mohammed Rahali</span>
                     </p>
                 </div>
-
             </Container>
         </footer>
     )

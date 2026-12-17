@@ -26,7 +26,7 @@ export default function Header() {
                                 Accueil
                             </Link>
 
-                            <Link to={paths.dashboard} className="btn btn-primary w-100">
+                            <Link to={paths.dashboard} className="btn btn-primary btn-sm w-100">
                                 Espace de gestion <ArrowRight strokeWidth={2.5} />
                             </Link>
    

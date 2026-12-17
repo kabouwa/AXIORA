@@ -1,0 +1,5 @@
+.card {
+    --bs-card-border-radius: 18px;
+    --bs-card-border-color: var(--border);
+    --bs-card-bg: var(--surface);
+}

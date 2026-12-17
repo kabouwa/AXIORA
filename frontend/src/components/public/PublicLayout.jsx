@@ -8,7 +8,7 @@ export default function PublicLayout() {
         <div>
             <Header />
 
-            <Container as={'main'} className="vh-100 py-2">
+            <Container as={'main'} className="py-5">
                 <Outlet />
             </Container>
             
