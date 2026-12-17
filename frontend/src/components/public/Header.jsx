@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 
 export default function Header() {
     return (
-        <header className="border-bottom bg-surface">
+        <header className="border-bottom bg-surface sticky-top bg-blur">
             <Navbar expand="lg">
                 <Container>
                     <NavbarBrand as={Link} to={paths.home} className="d-flex align-items-center gap-2">
@@ -21,15 +21,26 @@ export default function Header() {
                     </Navbar.Toggle>
 
                     <Navbar.Collapse id="navbar-links">
-                        <Nav className="ms-auto align-items-start align-items-lg-center gap-2">
+                        <Nav className="ms-auto align-items-start align-items-lg-center">
                             <Link to={paths.home} className="text-decoration-none text-primary btn">
                                 Accueil
                             </Link>
 
+                            <a href="#services" className="text-decoration-none text-primary btn text-nowrap">
+                                Nos expertises
+                            </a>
+
+                            <a href="#approach" className="text-decoration-none text-primary btn text-nowrap">
+                                Notre approche
+                            </a>
+
+                            <a href="#why-axiora" className="text-decoration-none text-primary btn text-nowrap">
+                                Pourquoi AXIORA ?
+                            </a>
+
                             <Link to={paths.dashboard} className="btn btn-primary btn-sm w-100">
                                 Espace de gestion <ArrowRight strokeWidth={2.5} />
                             </Link>
-   
                         </Nav>
                     </Navbar.Collapse>
                 </Container>

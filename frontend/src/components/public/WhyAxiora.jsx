@@ -5,7 +5,7 @@ import commitments from '@/data/commitments.json';
 
 export default function WhyAxiora() {
     return (
-        <section className="bg-surface py-5 my-4 rounded-4">
+        <section className="bg-surface py-5 my-4 rounded-4" id="why-axiora">
             <Container className="py-lg-5">
                 <Row className="align-items-center g-5">
                     <Col xs={12} lg={6}>

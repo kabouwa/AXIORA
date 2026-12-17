@@ -26,3 +26,9 @@
 .hover-text-secondary:hover {
     color: var(--secondary);
 }
+
+.bg-blur {
+    background-color: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
