@@ -1,8 +1,105 @@
+import { Container, Row, Col, Form, Alert } from "react-bootstrap";
+import { ArrowRight, ArrowLeft, LockKeyhole, Lock, Mail, ShieldCheck, CircleAlert, Eye, EyeClosed, EyeOff } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { paths } from "@/app/routes/paths";
+import useForm from "@/hooks/useForm";
+import { useDispatch, useSelector } from "react-redux";
+import { login } from "@/store/auth/authThunks.";
+import { userErrorsSelector } from "@/store/auth/authSelectors";
+import { clearErrors, setError } from "@/store/auth/authSlice";
+import { useState } from "react";
 
 export default function Login() {
+    const [showPassword, setShowPassword] = useState(false);
+    const dispatch = useDispatch();
+    const errors = useSelector(userErrorsSelector);
+    const navigate = useNavigate();
+    const { onChange, onSubmit }  = useForm({
+        email: "",
+        password: ""
+    });
+
+    const validate = data => data.email.length >= 5 && data.password.length >= 8;
+    
+    const handleForm = async (data) => {
+        if (!validate(data)) {
+            dispatch(setError('Tous les champs sont obligatoires.'));
+            return;
+        }
+
+        try{
+            await dispatch(login(data)).unwrap();
+            navigate(paths.dashboard);
+        }catch(error) { error }
+    }
+
     return (
-        <div>
-            <h1>Login Page ! </h1>
-        </div>
+        <section className="py-5">
+            <Container className="py-lg-5">
+                <Row className="justify-content-center">
+                    <Col xs={12} sm={10} md={8} lg={5}>
+                        <div className="bg-surface border rounded-4 shadow-sm p-4 p-lg-5">
+                            <div className="text-center mb-4">
+                                <LockKeyhole size={28} className="login-icon mx-auto mb-3" />
+                                <h2 className="fw-bold">Bienvenue sur AXIORA</h2>
+                                <p className="text-slate-500 mb-0">Connectez-vous pour accéder à votre espace de gestion.</p>
+                            </div>
+
+                            <Form method="POST" action={paths.dashboard} noValidate 
+                                onSubmit={onSubmit(handleForm)} onChange={() => dispatch(clearErrors())}>
+
+                                <Form.Group className="mb-3" controlId="email">
+                                    <Form.Label>Adresse e-mail</Form.Label>
+                                    <div className="input-icon">
+                                        <Mail size={18} />
+                                        <Form.Control onChange={onChange} type="email" name="email" placeholder="nom@axiora.com" autoComplete="username" required />
+                                    </div>
+                                    {(errors?.errors?.email[0]) && (
+                                        <small className="text-danger">{errors?.errors?.email[0]}</small>
+                                    )}
+                                </Form.Group>
+
+                                <Form.Group className="mb-4" controlId="password">
+                                    <Form.Label>Mot de passe</Form.Label>
+                                    <div className="input-icon">
+                                        <Lock size={18} />
+                                        <Form.Control onChange={onChange} type={showPassword ? "text" : "password"} name="password" placeholder="Votre mot de passe" autoComplete="current-password" required />
+                                        <button type="button" className="input-action" onClick={() => setShowPassword(prev => !prev)} aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}>
+                                            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                        </button>
+                                    </div>
+                                    {(errors?.errors?.password[0]) && (
+                                        <small className="text-danger">{errors?.errors?.password[0]}</small>
+                                    )}
+                                </Form.Group>
+
+                                <button type="submit" className="btn btn-primary w-100 justify-content-center">
+                                    Se connecter <ArrowRight size={20} />
+                                </button>
+                            </Form>
+
+                            {(errors?.message || typeof errors === 'string') && (
+                                <Alert variant="danger" className="d-flex align-items-start gap-2 rounded-3 mt-4 fade">
+                                    <CircleAlert size={20} className="flex-shrink-0 mt-1" />
+                                    <div>
+                                        <div className="fw-semibold">Échec de la connexion</div>
+                                        <small>{errors?.message ?? errors}</small>
+                                    </div>
+                                </Alert>
+                            )}
+
+                            <div className="border-top mt-4 pt-4 d-flex align-items-center justify-content-center gap-2 text-slate-500 small">
+                                <ShieldCheck size={18} className="flex-shrink-0" />
+                                Accès réservé aux collaborateurs AXIORA
+                            </div>
+                        </div>
+
+                        <Link to={paths.home} className="d-flex align-items-center justify-content-center gap-2 text-slate-500 text-decoration-none mt-4">
+                            <ArrowLeft size={18} /> Retour à l'accueil
+                        </Link>
+                    </Col>
+                </Row>
+            </Container>
+        </section>
     )
 }
