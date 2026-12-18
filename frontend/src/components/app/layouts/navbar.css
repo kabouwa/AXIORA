@@ -1,0 +1,88 @@
+.app-navbar {
+    width: 260px;
+    height: 100dvh;
+    background-color: #0F172A;
+    color: white;
+    padding: 20px 14px;
+    flex-shrink: 0;
+    overflow-y: auto;
+}
+
+.app-navbar-brand {
+    padding: 10px 12px 24px;
+    border-bottom: 1px solid #334155;
+}
+
+.app-navbar-brand small {
+    color: #94A3B8;
+}
+
+.app-navbar-label {
+    color: #94A3B8;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 24px 12px 8px;
+}
+
+.app-navbar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    color: #CBD5E1;
+    border-radius: 8px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.app-navbar .nav-link:hover {
+    background-color: #1E293B;
+    color: white;
+}
+
+.app-navbar .nav-link.active {
+    background-color: #0078B5;
+    color: white;
+}
+
+/* Menu toggling */
+.app-navbar {
+    --bs-offcanvas-width: 260px;
+    --bs-offcanvas-bg: #0F172A;
+    --bs-offcanvas-color: #FFFFFF;
+
+    width: 260px;
+    flex-shrink: 0;
+}
+
+.app-navbar .offcanvas-body {
+    background-color: #0F172A;
+    color: #FFFFFF;
+    height: 100dvh;
+    padding: 20px 14px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+@media (min-width: 992px) {
+    .app-navbar.offcanvas-lg {
+        width: 300px;
+        background-color: #0F172A !important;
+        flex-shrink: 0;
+        overflow: hidden;
+        transition: width 0.3s ease;
+    }
+
+    .app-navbar.offcanvas-lg .offcanvas-body {
+        min-width: 300px;
+        background-color: #0F172A !important;
+        padding: 20px 14px;
+        height: 100dvh;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .app-navbar.sidebar-closed {
+        width: 0;
+    }
+}

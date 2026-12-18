@@ -22,19 +22,19 @@ export default function Header() {
 
                     <Navbar.Collapse id="navbar-links">
                         <Nav className="ms-auto align-items-start align-items-lg-center">
-                            <Link to={paths.home} className="text-decoration-none text-primary btn">
+                            <a href={paths.homeSections.hero} className="text-decoration-none text-primary btn">
                                 Accueil
-                            </Link>
+                            </a>
 
-                            <a href="#services" className="text-decoration-none text-primary btn text-nowrap">
+                            <a href={paths.homeSections.services} className="text-decoration-none text-primary btn text-nowrap">
                                 Nos expertises
                             </a>
 
-                            <a href="#approach" className="text-decoration-none text-primary btn text-nowrap">
+                            <a href={paths.homeSections.approach} className="text-decoration-none text-primary btn text-nowrap">
                                 Notre approche
                             </a>
 
-                            <a href="#why-axiora" className="text-decoration-none text-primary btn text-nowrap">
+                            <a href={paths.homeSections.whyAxiora} className="text-decoration-none text-primary btn text-nowrap">
                                 Pourquoi AXIORA ?
                             </a>
 

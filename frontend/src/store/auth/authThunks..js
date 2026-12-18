@@ -23,9 +23,16 @@ export const fetchAuthUser = createAsyncThunk(
             const response = await api.get('auth/user');
             return response.data.data;
         }catch(error) {
+            const data = error.response?.data;
+
+            if (data?.code === "AUTH_REQUIRED") {
+                localStorage.removeItem(TOKEN_KEY);
+            }
+
             if (error.response?.status === 401) {
                 localStorage.removeItem(TOKEN_KEY);
             }
+            
             return rejectWithValue(error.response?.data)
         }
     }

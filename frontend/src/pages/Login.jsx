@@ -1,5 +1,5 @@
 import { Container, Row, Col, Form, Alert } from "react-bootstrap";
-import { ArrowRight, ArrowLeft, LockKeyhole, Lock, Mail, ShieldCheck, CircleAlert, Eye, EyeClosed, EyeOff } from "lucide-react";
+import { ArrowRight, ArrowLeft, LockKeyhole, Lock, Mail, ShieldCheck, CircleAlert, Eye, EyeOff, CircleCheckBig } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { paths } from "@/app/routes/paths";
 import useForm from "@/hooks/useForm";
@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { login } from "@/store/auth/authThunks.";
 import { userErrorsSelector } from "@/store/auth/authSelectors";
 import { clearErrors, setError } from "@/store/auth/authSlice";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function Login() {
     const [showPassword, setShowPassword] = useState(false);
@@ -18,7 +18,7 @@ export default function Login() {
         email: "",
         password: ""
     });
-
+    
     const validate = data => data.email.length >= 5 && data.password.length >= 8;
     
     const handleForm = async (data) => {
@@ -32,6 +32,20 @@ export default function Login() {
             navigate(paths.dashboard);
         }catch(error) { error }
     }
+    
+    const [showLogoutMessage, setShowLogoutMessage] = useState(() => Boolean(sessionStorage.getItem("logout")));
+
+    useEffect(() => {
+        if (showLogoutMessage) {
+            sessionStorage.removeItem('logout');
+        }
+
+        const messageTimeOut = setTimeout(() => {
+            setShowLogoutMessage(false);
+        }, 5000);
+
+        return () => clearTimeout(messageTimeOut)
+    }, [showLogoutMessage]);
 
     return (
         <section className="py-5">
@@ -45,8 +59,15 @@ export default function Login() {
                                 <p className="text-slate-500 mb-0">Connectez-vous pour accéder à votre espace de gestion.</p>
                             </div>
 
+                            {showLogoutMessage && (
+                                <Alert variant="success" className="d-flex align-items-start gap-2 rounded-3 mt-4 fade fw-semibold">
+                                    <CircleCheckBig size={20} className="flex-shrink-0 mt-1" />
+                                    Votre compte a été déconnecté avec succès.
+                                </Alert>
+                            )}
+
                             <Form method="POST" action={paths.dashboard} noValidate 
-                                onSubmit={onSubmit(handleForm)} onChange={() => dispatch(clearErrors())}>
+                                onSubmit={onSubmit(handleForm)} onChange={() => {dispatch(clearErrors())}}>
 
                                 <Form.Group className="mb-3" controlId="email">
                                     <Form.Label>Adresse e-mail</Form.Label>
