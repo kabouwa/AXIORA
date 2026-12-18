@@ -26,7 +26,7 @@ function ServiceCard({ icon: Icon, title, description }) {
 
 export default function Services() {
     return (
-        <section id="services" className="bg-surface py-5 rounded-4">
+        <section id="services" className="bg-surface py-5 rounded-4 animate-slide-up">
             <Container className="py-lg-4">
                 <div className="text-center mb-5">
                     <span className="text-primary fw-semibold text-uppercase small">

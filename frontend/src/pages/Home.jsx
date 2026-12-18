@@ -7,6 +7,7 @@ import WhyAxiora from "@/components/public/WhyAxiora";
 export default function Home() {
     return (
         <>
+            <title>AXIORA | Cabinet de conseil et accompagnement des entreprises</title>
             <Hero />
             <Services />
             <Approach />

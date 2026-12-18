@@ -5,13 +5,14 @@ import { paths } from "@/app/routes/paths";
 import useForm from "@/hooks/useForm";
 import { useDispatch, useSelector } from "react-redux";
 import { login } from "@/store/auth/authThunks.";
-import { userErrorsSelector } from "@/store/auth/authSelectors";
+import { userErrorsSelector, userLoadingSelector } from "@/store/auth/authSelectors";
 import { clearErrors, setError } from "@/store/auth/authSlice";
 import { useEffect, useState } from "react";
 
 export default function Login() {
     const [showPassword, setShowPassword] = useState(false);
     const dispatch = useDispatch();
+    const loading = useSelector(userLoadingSelector);
     const errors = useSelector(userErrorsSelector);
     const navigate = useNavigate();
     const { onChange, onSubmit }  = useForm({
@@ -49,8 +50,9 @@ export default function Login() {
 
     return (
         <section className="py-5">
+            <title>Connexion | AXIORA</title>
             <Container className="py-lg-5">
-                <Row className="justify-content-center">
+                <Row className="justify-content-center animate-slide-up">
                     <Col xs={12} sm={10} md={8} lg={5}>
                         <div className="bg-surface border rounded-4 shadow-sm p-4 p-lg-5">
                             <div className="text-center mb-4">
@@ -60,10 +62,12 @@ export default function Login() {
                             </div>
 
                             {showLogoutMessage && (
-                                <Alert variant="success" className="d-flex align-items-start gap-2 rounded-3 mt-4 fade fw-semibold">
-                                    <CircleCheckBig size={20} className="flex-shrink-0 mt-1" />
-                                    Votre compte a été déconnecté avec succès.
-                                </Alert>
+                                <div className="animate-expand-down">
+                                    <Alert variant="success" className="d-flex align-items-start gap-2 rounded-3 mt-4 fade fw-semibold">
+                                        <CircleCheckBig size={20} className="flex-shrink-0 mt-1" />
+                                        Votre compte a été déconnecté avec succès.
+                                    </Alert>
+                                </div>
                             )}
 
                             <Form method="POST" action={paths.dashboard} noValidate 
@@ -94,19 +98,21 @@ export default function Login() {
                                     )}
                                 </Form.Group>
 
-                                <button type="submit" className="btn btn-primary w-100 justify-content-center">
+                                <button type="submit" className="btn btn-primary w-100 justify-content-center" disabled={loading}>
                                     Se connecter <ArrowRight size={20} />
                                 </button>
                             </Form>
 
                             {(errors?.message || typeof errors === 'string') && (
-                                <Alert variant="danger" className="d-flex align-items-start gap-2 rounded-3 mt-4 fade">
-                                    <CircleAlert size={20} className="flex-shrink-0 mt-1" />
-                                    <div>
-                                        <div className="fw-semibold">Échec de la connexion</div>
-                                        <small>{errors?.message ?? errors}</small>
-                                    </div>
-                                </Alert>
+                                <div className="animate-expand-down">
+                                    <Alert variant="danger" className="d-flex align-items-start gap-2 rounded-3 mt-4">
+                                        <CircleAlert size={20} className="flex-shrink-0 mt-1" />
+                                        <div>
+                                            <div className="fw-semibold">Échec de la connexion</div>
+                                            <small>{errors?.message ?? errors}</small>
+                                        </div>
+                                    </Alert>
+                                </div>
                             )}
 
                             <div className="border-top mt-4 pt-4 d-flex align-items-center justify-content-center gap-2 text-slate-500 small">

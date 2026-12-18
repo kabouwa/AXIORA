@@ -7,6 +7,7 @@ import Dashboard from "@/pages/Dashboard";
 import NotFound from "@/pages/errors/NotFound";
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
+import Profile from "@/pages/Profile";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 
@@ -16,6 +17,9 @@ export default function AppRoutes() {
             <Routes>
                 <Route element={<AuthOnly children={<AppLayout />} /> }>
                     <Route path={paths.dashboard} element={<Dashboard />} />
+                    <Route path={paths.profile} element={<Profile />} />
+
+
                     <Route path="/app/*" element={<NotFound />} />
                 </Route>
 

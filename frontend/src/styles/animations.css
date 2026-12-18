@@ -1,0 +1,118 @@
+/* Fade In */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Slide Up */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Slide Down */
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Slide Left */
+@keyframes slideLeft {
+    from {
+        opacity: 0;
+        transform: translateX(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Slide Right */
+@keyframes slideRight {
+    from {
+        opacity: 0;
+        transform: translateX(-15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Zoom In */
+@keyframes zoomIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Animation utilities */
+.animate-fade {
+    animation: fadeIn 0.3s ease both;
+}
+
+.animate-slide-up {
+    animation: slideUp 0.3s ease both;
+}
+
+.animate-slide-down {
+    animation: slideDown 0.3s ease both;
+}
+
+.animate-slide-left {
+    animation: slideLeft 0.3s ease both;
+}
+
+.animate-slide-right {
+    animation: slideRight 0.3s ease both;
+}
+
+.animate-zoom {
+    animation: zoomIn 0.3s ease both;
+}
+
+@keyframes expandDown {
+    from {
+        grid-template-rows: 0fr;
+        opacity: 0;
+    }
+    to {
+        grid-template-rows: 1fr;
+        opacity: 1;
+    }
+}
+
+.animate-expand-down {
+    display: grid;
+    animation: expandDown 0.3s ease both;
+}
+
+.animate-expand-down > div {
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    [class*="animate-"] {
+        animation: none;
+    }
+}

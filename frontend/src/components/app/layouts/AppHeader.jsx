@@ -33,13 +33,13 @@ export default function AppHeader({ sidebarOpened = false, onToggleSidebar }) {
                         {sidebarOpened ? <PanelTopOpen size={22} style={{ rotate: '90deg'}} /> : <PanelTopClose size={22} style={{ rotate: '90deg'}} />}
                     </Button>
 
-                    <span className="fw-bold d-none d-md-inline">
+                    <span className="fw-bold d-md-inline">
                         Espace de gestion
                     </span>
                 </div>
 
                 <Dropdown align="end">
-                    <Dropdown.Toggle variant="light"  className="app-user-toggle">
+                    <Dropdown.Toggle variant="light"  className="app-user-toggle" >
                         <div className="user-avatar">
                             {user ? user?.name?.charAt(0).toUpperCase() : <Spinner />}
                         </div>

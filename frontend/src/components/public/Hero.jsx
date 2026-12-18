@@ -9,7 +9,7 @@ export default function Hero() {
             <Container className="py-lg-5">
                 <Row className="align-items-center g-5">
                     <Col xs={12} lg={6}>
-                        <div className="d-flex flex-column align-items-start gap-3">
+                        <div className="d-flex flex-column align-items-start gap-3 animate-slide-right">
                             <span className="text-primary fw-semibold text-uppercase small">
                                 Cabinet de conseil
                             </span>
@@ -28,7 +28,7 @@ export default function Hero() {
                         </div>
                     </Col>
 
-                    <Col xs={12} lg={6}>
+                    <Col xs={12} lg={6} className="animate-slide-left">
                         <Image src={images.hero} alt="Accompagnement et conseil aux entreprises" fluid className="rounded-4" />
                     </Col>
                 </Row>

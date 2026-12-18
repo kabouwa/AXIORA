@@ -17,6 +17,9 @@ const links = [
 ];
 
 export default function AppNavbar({ sidebarOpened, onCloseSidebar }) {
+
+    const closeOnPhone = () => innerWidth < 768 && onCloseSidebar();
+
     return (
         <Offcanvas
             show={sidebarOpened}
@@ -27,7 +30,7 @@ export default function AppNavbar({ sidebarOpened, onCloseSidebar }) {
         >
             <Offcanvas.Body className="d-flex flex-column">
                 <div className="app-navbar-brand">
-                    <Link to={paths.dashboard} onClick={onCloseSidebar} className="d-flex align-items-center gap-2">
+                    <Link to={paths.dashboard} onClick={closeOnPhone} className="d-flex align-items-center gap-2">
                         <Image src={images.logoSymbol} alt="AXIORA Logo" style={{ width: "30px" }} />
                         <h4 className="fw-bold m-0">AXIORA</h4>
                     </Link>
@@ -39,7 +42,7 @@ export default function AppNavbar({ sidebarOpened, onCloseSidebar }) {
                         links.map(link => typeof link === "string"
                             ? <span className="app-navbar-label" key={link}>{link}</span>
                             : (
-                                <Nav.Link as={NavLink} to={link.path} key={link.label} onClick={onCloseSidebar}>
+                                <Nav.Link as={NavLink} to={link.path} key={link.label} onClick={closeOnPhone}>
                                     <link.Icon size={20} />
                                     {link.label}
                                 </Nav.Link>

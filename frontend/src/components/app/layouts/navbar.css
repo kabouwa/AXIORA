@@ -50,7 +50,7 @@
     --bs-offcanvas-width: 260px;
     --bs-offcanvas-bg: #0F172A;
     --bs-offcanvas-color: #FFFFFF;
-
+    max-width: 80vw !important;
     width: 260px;
     flex-shrink: 0;
 }
