@@ -10,14 +10,16 @@ export default function CustomersList() {
     const { customers, loading, errors } = useSelector(customersSelector);
 
     useEffect(() => {
-        dispatch(fetchCustomers());
+        if ( customers === null) {
+            dispatch(fetchCustomers());
+        }
     }, [dispatch]);
 
     return (
-        <div className="animate-fade">
+        <>
             <title>Clients | AXIORA</title>
             
-            <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 animate-fade-in">
                 <div>
                     <h2 className="fw-bold d-flex align-items-center gap-2">
                         <Building2 size={30} /> Gestion des clients
@@ -49,7 +51,7 @@ export default function CustomersList() {
                 </div>
             )}
 
-            <Card className="rounded-4">
+            <Card className="rounded-4 animate-slide-up">
                 <Card.Body>
                     <div className="input-icon mb-4">
                         <Search size={20} />
@@ -121,6 +123,6 @@ export default function CustomersList() {
                     </Table>
                 </Card.Body>
             </Card>
-        </div>
+        </>
     )
 }

@@ -3,6 +3,7 @@ import AppLayout from "@/components/app/layouts/AppLayout";
 import PublicLayout from "@/components/public/layouts/PublicLayout";
 import AuthOnly from "@/guards/AuthOnly";
 import GuestOnly from "@/guards/GuestOnly";
+import RolePermission from "@/guards/RolePermission";
 import CustomersList from "@/pages/customers/CustomersList";
 import Dashboard from "@/pages/Dashboard";
 import NotFound from "@/pages/errors/NotFound";
@@ -21,7 +22,7 @@ export default function AppRoutes() {
                     <Route path={paths.profile} element={<Profile />} />
                     
                     {/* Customers */}
-                    <Route path={paths.customers.index} element={<CustomersList />} />
+                    <Route path={paths.customers.index} element={<RolePermission allowedRoles="manager" children={<CustomersList />} /> } />
 
                     <Route path="/app/*" element={<NotFound />} />
                 </Route>

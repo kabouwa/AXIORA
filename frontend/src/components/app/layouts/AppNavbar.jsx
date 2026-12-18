@@ -4,21 +4,23 @@ import { LayoutDashboard, Building2, BriefcaseBusiness, Users, ClipboardList, Cl
 import { images } from "@/assets/images/images";
 import { paths } from "@/app/routes/paths";
 import "./navbar.css";
+import { useSelector } from "react-redux";
+import { authUserSelector } from "@/store/auth/authSelectors";
 
 const links = [
     "GÉNÉRAL",
-    { label: "Tableau de bord", path: paths.dashboard, Icon: LayoutDashboard },
+    { label: "Tableau de bord",   allowedRoles: ["manager", "consultant"], path: paths.dashboard,        Icon: LayoutDashboard },
     "GESTION",
-    { label: "Clients", path: paths.customers.index, Icon: Building2 },
-    { label: "Missions", path: paths.missions, Icon: BriefcaseBusiness },
-    { label: "Consultants", path: paths.consultants, Icon: Users },
-    { label: "Affectations", path: paths.assignments, Icon: ClipboardList },
-    { label: "Feuilles de temps", path: paths.timesheets, Icon: Clock },
+    { label: "Clients",           allowedRoles: ["manager",], path: paths.customers.index,  Icon: Building2 },
+    { label: "Missions",          allowedRoles: ["manager",], path: paths.missions,         Icon: BriefcaseBusiness },
+    { label: "Consultants",       allowedRoles: ["manager",], path: paths.consultants,      Icon: Users },
+    { label: "Affectations",      allowedRoles: ["manager",], path: paths.assignments,      Icon: ClipboardList },
+    { label: "Feuilles de temps", allowedRoles: ["manager", "consultant"], path: paths.timesheets,       Icon: Clock },
 ];
 
 export default function AppNavbar({ sidebarOpened, onCloseSidebar }) {
-
     const closeOnPhone = () => innerWidth < 768 && onCloseSidebar();
+    const user = useSelector(authUserSelector);
 
     return (
         <Offcanvas
@@ -41,12 +43,13 @@ export default function AppNavbar({ sidebarOpened, onCloseSidebar }) {
                     {
                         links.map(link => typeof link === "string"
                             ? <span className="app-navbar-label" key={link}>{link}</span>
-                            : (
+                            : link.allowedRoles.includes(user?.role) 
+                            ? (
                                 <Nav.Link as={NavLink} to={link.path} key={link.label} onClick={closeOnPhone}>
                                     <link.Icon size={20} />
                                     {link.label}
                                 </Nav.Link>
-                            )
+                            ) : null
                         )
                     }
                 </Nav>

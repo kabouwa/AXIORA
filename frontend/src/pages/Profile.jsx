@@ -1,11 +1,14 @@
 import { Card, Row, Col, Badge } from "react-bootstrap";
 import { CircleUserRound } from "lucide-react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { authUserSelector } from "@/store/auth/authSelectors";
 import '@/styles/profile.css';
 import LoadingScreen from "@/components/shared/LoadingScreen";
+import { useEffect } from "react";
+import { fetchAuthUser } from "@/store/auth/authThunks.";
 
 export default function Profile() {
+    const dispatch = useDispatch();
     const user = useSelector(authUserSelector);
 
     if (!user) {

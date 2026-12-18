@@ -31,3 +31,4 @@ const customersSlice = createSlice({
 });
 
 export default customersSlice.reducer;
+export const { resetCustomers } = customersSlice.actions;
