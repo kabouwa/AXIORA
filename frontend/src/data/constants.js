@@ -1,0 +1,1 @@
+export const serverErrorMessage = "Une erreur est survenue de notre côté. Veuillez réessayer plus tard.";

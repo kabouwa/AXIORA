@@ -16,7 +16,9 @@ export const paths = {
 
     profile: p('profile'),
 
-    customers: p('customers'),
+    customers: {
+        index: p('customers')
+    },
 
     missions: p('missions'),
 

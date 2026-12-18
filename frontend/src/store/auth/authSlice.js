@@ -1,7 +1,7 @@
+import { serverErrorMessage } from "@/data/constants";
 import { fetchAuthUser, login, logout } from "./authThunks.";
 import { createSlice } from "@reduxjs/toolkit";
 
-const serverErrorMessage = "Une erreur est survenue de notre côté. Veuillez réessayer plus tard.";
 
 const initialState = {
     user: null,

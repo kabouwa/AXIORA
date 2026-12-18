@@ -9,7 +9,7 @@ const links = [
     "GÉNÉRAL",
     { label: "Tableau de bord", path: paths.dashboard, Icon: LayoutDashboard },
     "GESTION",
-    { label: "Clients", path: paths.customers, Icon: Building2 },
+    { label: "Clients", path: paths.customers.index, Icon: Building2 },
     { label: "Missions", path: paths.missions, Icon: BriefcaseBusiness },
     { label: "Consultants", path: paths.consultants, Icon: Users },
     { label: "Affectations", path: paths.assignments, Icon: ClipboardList },
@@ -51,7 +51,7 @@ export default function AppNavbar({ sidebarOpened, onCloseSidebar }) {
                     }
                 </Nav>
 
-                <Nav.Link as={NavLink} to={paths.profile} onClick={onCloseSidebar} className="mt-auto">
+                <Nav.Link as={NavLink} to={paths.profile} onClick={closeOnPhone} className="mt-auto">
                     <CircleUserRound size={25} />
                     <div className="d-flex justify-content-between align-items-center w-100">
                         Profil <ArrowRight size={20} />

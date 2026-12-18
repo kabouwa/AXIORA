@@ -1,9 +1,11 @@
 import { configureStore } from "@reduxjs/toolkit";
-import authSlice from "@/store/auth/authSlice";
+import authSlice from "./auth/authSlice";
+import customersSlice from './customers/customersSlice';
 
 export const store = configureStore({
     reducer: { 
         auth: authSlice,
+        customers: customersSlice
     }
 });
 

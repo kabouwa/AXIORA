@@ -3,12 +3,13 @@ import { CircleUserRound } from "lucide-react";
 import { useSelector } from "react-redux";
 import { authUserSelector } from "@/store/auth/authSelectors";
 import '@/styles/profile.css';
+import LoadingScreen from "@/components/shared/LoadingScreen";
 
 export default function Profile() {
     const user = useSelector(authUserSelector);
 
     if (!user) {
-        return null
+        return <LoadingScreen />
     }
 
     const role = user.role === "manager" ? "Manager" : "Consultant";
@@ -19,19 +20,14 @@ export default function Profile() {
         { label: "Téléphone", value: user.phone },
         { label: "Rôle", value: role },
         { label: "Spécialité", value: user.specialty },
-        {
-            label: "Membre depuis",
-            value: user.created_at
-                ? new Date(user.created_at).toLocaleDateString("fr-FR")
-                : null
-        },
+        { label: "Membre depuis", value: user.created_at ? new Date(user.created_at).toLocaleDateString("fr-FR") : null },
     ];
 
     return (
         <div>
-            <title>{`${user.name} | AXIORA`}</title>
+            <title>{user.name} | AXIORA</title>
             <div className="mb-4">
-                <h2 className="fw-bold">Mon profil</h2>
+                <h2 className="fw-bold">Mon Profil</h2>
                 <p className="text-slate-500">Consultez vos informations personnelles et professionnelles.</p>
             </div>
 

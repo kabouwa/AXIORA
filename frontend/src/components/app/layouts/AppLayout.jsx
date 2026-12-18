@@ -26,10 +26,10 @@ export default function AppLayout() {
         <div className="d-flex align-items-stretch">
             <AppNavbar sidebarOpened={sidebarOpened} onCloseSidebar={onCloseSidebar} />
             
-            <main className="flex-grow-1">
+            <main className="flex-grow-1" style={{ minWidth: 0 }}>
                 <AppHeader sidebarOpened={sidebarOpened} onToggleSidebar={onToggleSidebar} />
 
-                <div className="p-3 p-lg-4">
+                <div className="p-3 p-lg-5">
                     <Outlet />
                 </div>
 

@@ -1,0 +1,1 @@
+export const customersSelector = state => state.customers;
