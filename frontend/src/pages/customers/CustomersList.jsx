@@ -12,7 +12,7 @@ import { paths } from "@/app/routes/paths";
 
 export default function CustomersList() {
     const [deleteCustomer, setDeleteCustomer] = useState(null);
-    const [showCustomer, setShowCustomer] = useState(null);
+    const [showCustomer, setShowCustomer] = useState({});
 
     const dispatch = useDispatch();
     const { customers: originalCustomersList, loading, errors } = useSelector(customersSelector);
@@ -68,10 +68,34 @@ export default function CustomersList() {
 
     const industries = !originalCustomersList ? [] : [...new Set(originalCustomersList.map(({ industry }) => industry))];
 
-    const showCreatedMessage = sessionStorage.getItem("created") === "1";
-    if (showCreatedMessage) {
-        sessionStorage.removeItem('created');
-    }
+    const [successMessages, setSuccessMessages] = useState(() => ({
+        created: {
+            show: sessionStorage.getItem("created") === "1",
+            label: "Le client a été créé avec succès."
+        },
+        updated: {
+            show: sessionStorage.getItem("created") === "1",
+            label: "Le client a été modifé avec succès."
+        },
+        deleted: {
+            show: false,
+            label: "Le client a été supprimé avec succès."
+        }
+    }));
+
+    useEffect(() => {
+        sessionStorage.removeItem("created");
+    }, []);
+
+    const showSuccessMessage = key => {
+        setSuccessMessages(prev => ({
+            ...prev,
+            [key]: {
+                ...prev[key],
+                show: true
+            }
+        }));
+    };
 
     return (
         <>
@@ -109,14 +133,13 @@ export default function CustomersList() {
                 </div>
             )}
 
-            {showCreatedMessage && (
-                <div className="animate-expand-down">
-                    <Alert variant="success" className="d-flex align-items-start gap-2 rounded-3 mt-4 fade fw-semibold">
-                        <CircleCheckBig size={20} className="flex-shrink-0 mt-1" />
-                        Le client a été crée avec succès.
+            {Object.entries(successMessages).map( ([key, alert]) => alert.show ? (
+                <div className="animate-expand-down" key={key}>
+                    <Alert variant="success" className="d-flex align-items-start gap-2 rounded-3 fade fw-semibold" dismissible>
+                        <CircleCheckBig size={20} className="flex-shrink-0 mt-1" /> {alert.label}
                     </Alert>
                 </div>
-            )}
+            ) : null)}
 
             <Card className="rounded-4 animate-slide-up">
                 <Card.Body>
@@ -214,8 +237,8 @@ export default function CustomersList() {
                 </Card.Body>
             </Card>
 
-            <DeleteCustomerDialog customer={deleteCustomer} onClose={() => setDeleteCustomer(null)} />
-            <CustomerDetailDialog customer={showCustomer} onClose={() => setShowCustomer(null)} />
+            <DeleteCustomerDialog customer={deleteCustomer} onClose={() => setDeleteCustomer(null)} onSuccess={() => showSuccessMessage("deleted")} />
+            <CustomerDetailDialog customer={showCustomer} onClose={() => setShowCustomer({})} />
         </>
     )
 }

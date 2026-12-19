@@ -22,8 +22,9 @@ export default function CreateCustomer() {
     }, clearCustomerErrors);
 
     const validate = data => {
+        const name = data.name?.trim();
         const validated = {
-            name: data.name.trim(),
+            name: name.slice(0, 1).toUpperCase() + name.slice(1),
             email: data.email.trim(),
             phone: data.phone.trim(),
             address: data.address.trim(),

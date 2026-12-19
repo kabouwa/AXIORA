@@ -4,15 +4,17 @@ import { Button, Modal, Spinner } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import { Trash2 } from "lucide-react";
 
-export default function DeleteCustomerDialog({ customer, onClose }) {
+export default function DeleteCustomerDialog({ customer, onClose, onSuccess }) {
     const dispatch = useDispatch();
     const { loading } = useSelector(customersSelector);
 
     const handleDeleteCustomer = async () => {
         try {
             await dispatch(deleteCustomer(customer.uuid)).unwrap();
-        } catch (e) { e }
-        finally {
+            onSuccess()
+        } catch (e) { 
+            e; sessionStorage.removeItem("deleted");
+        } finally {
             onClose();
         }
     }

@@ -30,7 +30,7 @@ export default function Login() {
 
         try{
             await dispatch(login(data)).unwrap();
-            navigate(paths.dashboard);
+            navigate(paths.dashboard, { replace: true });
         }catch(error) { error }
     }
     
@@ -77,10 +77,12 @@ export default function Login() {
                                     <Form.Label>Adresse e-mail</Form.Label>
                                     <div className="input-icon">
                                         <Mail size={18} />
-                                        <Form.Control onChange={onChange} type="email" name="email" placeholder="nom@axiora.com" autoComplete="username" required />
+                                        <Form.Control onChange={onChange} type="email" name="email" placeholder="nom@axiora.com" autoComplete="username" required isInvalid={!!errors?.errors?.email} />
                                     </div>
+                                    <Form.Control.Feedback type="invalid">{errors?.errors?.email?.[0]}</Form.Control.Feedback>
+
                                     {(errors?.errors?.email[0]) && (
-                                        <small className="text-danger">{errors?.errors?.email[0]}</small>
+                                        <small className="text-danger">{errors?.errors?.email?.[0]}</small>
                                     )}
                                 </Form.Group>
 
@@ -93,8 +95,8 @@ export default function Login() {
                                             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                                         </button>
                                     </div>
-                                    {(errors?.errors?.password[0]) && (
-                                        <small className="text-danger">{errors?.errors?.password[0]}</small>
+                                    {(errors?.errors?.password?.[0]) && (
+                                        <small className="text-danger">{errors?.errors?.password?.[0]}</small>
                                     )}
                                 </Form.Group>
 

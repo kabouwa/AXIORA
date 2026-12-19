@@ -12,7 +12,7 @@ import NotFound from "@/pages/errors/NotFound";
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
 import Profile from "@/pages/Profile";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 
 export default function AppRoutes() {
@@ -20,6 +20,7 @@ export default function AppRoutes() {
         <BrowserRouter>
             <Routes>
                 <Route element={<AuthOnly children={<AppLayout />} /> }>
+                    <Route path="/app" element={<Navigate to={paths.dashboard} replace />} />
                     <Route path={paths.dashboard} element={<Dashboard />} />
                     <Route path={paths.profile} element={<Profile />} />
                     

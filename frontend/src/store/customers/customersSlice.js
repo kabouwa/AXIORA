@@ -1,12 +1,13 @@
 import { serverErrorMessage } from "@/data/constants";
-import { fetchCustomers, createCustomer, updateCustomer, deleteCustomer } from "@/store/customers/customersThunk";
+import { fetchCustomers, fetchCustomer, createCustomer, updateCustomer, deleteCustomer } from "@/store/customers/customersThunk";
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
     customers: null,
+    customer: null,
     loading: false,
     errors: {},
-}
+};
 
 const customersSlice = createSlice({
     initialState,
@@ -20,6 +21,9 @@ const customersSlice = createSlice({
         },
         setCustomerError(state, action) {
             state.errors["message"] = action.payload;
+        },
+        clearCustomer(state) {
+            state.customer = null;
         }
     },
 
@@ -35,6 +39,21 @@ const customersSlice = createSlice({
                 state.customers = action.payload;
             })
             .addCase(fetchCustomers.rejected, (state, action) => {
+                state.loading = false;
+                state.errors = action.payload ?? { message: serverErrorMessage };
+            })
+
+            // Fetch customer
+            .addCase(fetchCustomer.pending, state => {
+                state.loading = true;
+                state.customer = null;
+                state.errors = {};
+            })
+            .addCase(fetchCustomer.fulfilled, (state, action) => {
+                state.loading = false;
+                state.customer = action.payload;
+            })
+            .addCase(fetchCustomer.rejected, (state, action) => {
                 state.loading = false;
                 state.errors = action.payload ?? { message: serverErrorMessage };
             })
@@ -86,6 +105,6 @@ const customersSlice = createSlice({
     }
 });
 
-export const { clearCustomerErrors, setCustomerErrors, setCustomerError } = customersSlice.actions;
+export const { clearCustomerErrors, setCustomerErrors, setCustomerError, clearCustomer } = customersSlice.actions;
 
 export default customersSlice.reducer;

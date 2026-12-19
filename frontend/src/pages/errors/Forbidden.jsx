@@ -7,7 +7,7 @@ export default function Forbidden({ toDashboard = false}) {
     const navigate = useNavigate();
 
     return (
-        <Container className="d-flex flex-column align-items-center justify-content-center text-center py-5" style={{ minHeight: "65vh" }}>
+        <Container className="d-flex flex-column align-items-center justify-content-center text-center py-5" style={{ minHeight: "80vh" }}>
             <h1 className="display-1 fw-bold text-primary mb-3">403</h1>
 
             <h2 className="fw-bold mb-3">Accès interdit</h2>

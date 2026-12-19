@@ -17,6 +17,20 @@ export const fetchCustomers = createAsyncThunk(
     }
 )
 
+export const fetchCustomer = createAsyncThunk(
+    "customers/show",
+    async (uuid, { rejectWithValue }) => {
+        try {
+            const response = await api.get(`customers/${uuid}`);
+            return response.data['data'];
+        }catch(error) {
+            return rejectWithValue(error?.response?.data ?? {
+                message: serverErrorMessage
+            });
+        }
+    }
+)
+
 export const createCustomer = createAsyncThunk(
     "customers/create",
     async (body, { rejectWithValue }) => {
@@ -33,7 +47,7 @@ export const createCustomer = createAsyncThunk(
 
 export const updateCustomer = createAsyncThunk(
     "customers/update",
-    async ({uuid, body}, { rejectWithValue }) => {
+    async ({uuid, body}, { rejectWithValue }) => {        
         try {
             const response = await api.put(`customers/${uuid}`, body);
             return response.data;

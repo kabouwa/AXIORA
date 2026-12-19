@@ -1,9 +1,13 @@
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 import { useDispatch } from "react-redux";
 
 const useForm = (initialData= {}, errorsReducer= null) => {
     const form = useRef({ ...initialData });
     const dispatch = useDispatch();
+
+    const setForm = useCallback(data => {
+        form.current = { ...data };
+    }, []);
 
     const onChange = e => {
         if (errorsReducer !== null) {
@@ -25,7 +29,7 @@ const useForm = (initialData= {}, errorsReducer= null) => {
         callback({ ...form.current });
     }
 
-    return { form, onChange, onSubmit };
+    return { form, setForm, onChange, onSubmit };
 }
 
 export default useForm;
