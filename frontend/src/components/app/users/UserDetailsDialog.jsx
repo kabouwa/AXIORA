@@ -5,8 +5,12 @@ import { paths } from "@/app/routes/paths";
 import { formatDate } from "@/utils/date";
 import { formatPhone } from "@/utils/phone";
 import UserAvatar from "@/components/shared/UserAvatar";
+import { useSelector } from "react-redux";
+import { authUserSelector } from "@/store/auth/authSelectors";
 
 export default function UserDetailsDialog({ user, onClose }) {
+    const authUser = useSelector(authUserSelector);
+
     const rolesLabels = {
         manager: "Manager",
         consultant: "Consultant"
@@ -32,6 +36,7 @@ export default function UserDetailsDialog({ user, onClose }) {
                         <Badge bg={user?.role === "manager" ? "primary" : "info"} className="rounded-pill px-3 py-2 fw-medium">
                             {rolesLabels[user?.role] || user?.role}
                         </Badge>
+                        {user?.uuid === authUser?.uuid && <Badge className="rounded-pill px-3 py-2 fw-medium bg-success ms-2">Vous</Badge>}
                     </div>
                 </div>
 

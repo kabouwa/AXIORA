@@ -11,8 +11,10 @@ import UserDetailsDialog from "@/components/app/users/UserDetailsDialog";
 import UserAvatar from "@/components/shared/UserAvatar";
 import DeleteDialog from "@/components/shared/dialogs/DeleteDialog";
 import { useSuccessMessages } from "@/hooks/useSuccessMessages";
+import { authUserSelector } from "@/store/auth/authSelectors";
 
 export default function UsersList() {
+    const authUser = useSelector(authUserSelector);
     const [userToDelete, setUserToDelete] = useState(null);
     const [showUser, setShowUser] = useState(null);
 
@@ -262,7 +264,10 @@ export default function UsersList() {
                                                     {user.name?.charAt(0).toUpperCase() || "?"}
                                                 </UserAvatar>
                                                 <div>
-                                                    <div className="fw-semibold">{user.name}</div>
+                                                    <div className="fw-semibold">
+                                                        {user.name}
+                                                        {user.uuid === authUser?.uuid && <Badge className="ms-2 bg-success">Vous</Badge>}
+                                                    </div>
                                                     <a href={`mailto:${user.email}`} className="text-slate-500 small text-decoration-none hover-text-primary">
                                                         {user.email}
                                                     </a>
