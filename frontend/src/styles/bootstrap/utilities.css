@@ -47,3 +47,10 @@
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
 }
+
+/* Hover */
+.hover-text-primary:hover {
+    color: var(--bs-primary) !important;
+    text-decoration: underline;
+    text-decoration-color: var(--bs-primary);
+}

@@ -1,24 +1,75 @@
 import { customersSelector } from "@/store/customers/customersSelector";
 import { fetchCustomers } from "@/store/customers/customersThunk";
 import { Building2, Plus, Search, Eye, Pencil, Trash2, CircleAlert, RefreshCw } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Button, Card, Form, Table, Spinner, Alert } from "react-bootstrap";
+import { Button, Card, Form, Table, Spinner, Alert, Dropdown } from "react-bootstrap";
+import DeleteCustomerDialog from "@/components/app/customers/DeleteCustomerDialog";
+import { useSearchParams } from "react-router-dom";
+import CustomerDetailDialog from "@/components/app/customers/CustomerDetailDialog";
+import { formatPhone } from "@/utils/phone";
 
 export default function CustomersList() {
-    const dispatch = useDispatch();
-    const { customers, loading, errors } = useSelector(customersSelector);
+    const [deleteCustomer, setDeleteCustomer] = useState(null);
+    const [showCustomer, setShowCustomer] = useState(null);
 
+    const dispatch = useDispatch();
+    const { customers: originalCustomersList, loading, errors } = useSelector(customersSelector);
     useEffect(() => {
-        if ( customers === null) {
+        if ( originalCustomersList === null) {
             dispatch(fetchCustomers());
         }
-    }, [dispatch]);
+    }, [dispatch, originalCustomersList]);
+
+
+    const [searchParams, setSearchParams] = useSearchParams();
+    const search = searchParams.get("search")?.trim() || "";
+    const industryFilter = searchParams.get("industry")?.trim() || "";
+
+    const setSearch = value => {
+        setSearchParams(params => {
+            if (value) {
+                params.set('search', value)
+            }else {
+                params.delete('search');
+            }
+            return params;
+        }, { replace: true});
+    };
+
+    const setIndustry = value => {
+        setSearchParams(params => {            
+            if (value) {
+                params.set('industry', value)
+            }else {
+                params.delete('industry');
+            }
+            return params;
+        }, { replace: true});
+    };
+
+    const customers = originalCustomersList?.filter(({ name, email, phone, address, contact_person, industry }) => {
+        const q = search.trim().toLowerCase();
+
+        const matchesSearch =
+            !q ||
+            name?.toLowerCase().includes(q) ||
+            email?.toLowerCase().includes(q) ||
+            phone?.includes(q) ||
+            address?.toLowerCase().includes(q) ||
+            contact_person?.toLowerCase().includes(q);
+
+        const matchesIndustry = !industryFilter || industry === industryFilter;
+
+        return matchesSearch && matchesIndustry;
+    }) ?? null;
+
+
+    const industries = !originalCustomersList ? [] : [...new Set(originalCustomersList.map(({ industry }) => industry))];
 
     return (
         <>
             <title>Clients | AXIORA</title>
-            
             <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 animate-fade-in">
                 <div>
                     <h2 className="fw-bold d-flex align-items-center gap-2">
@@ -37,15 +88,16 @@ export default function CustomersList() {
             {errors?.message && !loading && (
                 <div className="animate-expand-down">
                     <div>
-                        <Alert variant="danger" className="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <Alert variant="danger" className="d-flex flex-wrap align-items-center justify-content-between gap-3" dismissible={customers !== null}>
                             <div className="d-flex align-items-center gap-2">
                                 <CircleAlert size={22} className="flex-shrink-0" />
                                 <span>{errors.message}</span>
                             </div>
-
-                            <Button variant="outline-danger" size="sm" className="d-flex align-items-center gap-2" onClick={() => dispatch(fetchCustomers())}>
-                                <RefreshCw size={16} /> Réessayer
-                            </Button>
+                            {customers === null ? (
+                                <Button variant="outline-danger" size="sm" className="d-flex align-items-center gap-2" onClick={() => dispatch(fetchCustomers())}>
+                                    <RefreshCw size={16} /> Réessayer
+                                </Button>
+                            ) : null}
                         </Alert>
                     </div>
                 </div>
@@ -53,42 +105,64 @@ export default function CustomersList() {
 
             <Card className="rounded-4 animate-slide-up">
                 <Card.Body>
-                    <div className="input-icon mb-4">
-                        <Search size={20} />
-                        <Form.Control placeholder="Rechercher un client..." disabled={loading} />
+                    <div className="d-flex gap-2">
+                        <div className="input-icon flex-grow-1">
+                            <Search size={20} />
+                            <Form.Control placeholder="Rechercher un client..." disabled={loading || originalCustomersList === null} value={search} onChange={e => setSearch(e.target.value)} />
+                        </div>
+                        <Dropdown>
+                            <Dropdown.Toggle variant="primary" className="h-100">
+                                Industries
+                            </Dropdown.Toggle>
+                            <Dropdown.Menu>
+                                {industries.map(industry => (
+                                    <Dropdown.Item key={industry} onClick={() => setIndustry(industry)} className={industry === industryFilter ? 'bg-primary text-white' : ''} >
+                                        {industry}
+                                    </Dropdown.Item>
+                                ))}
+                                <Dropdown.Divider />
+                                <Dropdown.Item className="text-primary" onClick={() => setIndustry('')}>Reset</Dropdown.Item>
+                            </Dropdown.Menu>
+                        </Dropdown>
+
                     </div>
+
+                    {customers !== null && (
+                        <p className="text-slate-500 my-2">
+                            {customers.length} {customers.length === 1 ? "client trouvé" : "clients trouvés"}
+                        </p>
+                    )}
 
                     <Table responsive hover className="align-middle mb-0 rounded-4 overflow-hidden">
                         <thead>
                             <tr>
-                                <th>Client</th>
-                                <th>E-mail</th>
+                                <th style={{  minWidth: '200px' }}>Entreprise</th>
                                 <th>Téléphone</th>
-                                <th>Secteur d'activité</th>
-                                <th>Contact</th>
-                                <th className="text-end"><span className="me-4">Actions</span></th>
+                                <th style={{  minWidth: '200px' }}>Contact</th>
+                                <th style={{  minWidth: '200px' }}>Secteur d'activité</th>
+                                <th className="text-end"><span className="me-5">Actions</span></th>
                             </tr>
                         </thead>
 
                         <tbody>
                             {loading || (customers === null && !errors?.message) ? (
                                 <tr>
-                                    <td colSpan={6} className="text-center py-5">
+                                    <td colSpan={5} className="text-center py-5">
                                         <Spinner animation="border" variant="primary" role="status" />
                                         <p className="text-slate-500 mt-3 mb-0">
                                             Chargement des clients...
                                         </p>
                                     </td>
                                 </tr>
-                            ) : errors?.message ? (
+                            ) : errors?.message && customers === null ? (
                                 <tr>
-                                    <td colSpan={6} className="text-center text-slate-500 py-5">
+                                    <td colSpan={5} className="text-center text-slate-500 py-5">
                                         Impossible de charger les clients.
                                     </td>
                                 </tr>
                             ) : customers.length === 0 ? (
                                 <tr>
-                                    <td colSpan={6} className="text-center text-slate-500 py-5">
+                                    <td colSpan={5} className="text-center text-slate-500 py-5">
                                         <Building2 size={35} className="mb-3" />
                                         <p className="mb-0">Aucun client trouvé.</p>
                                     </td>
@@ -97,13 +171,14 @@ export default function CustomersList() {
                                 customers.map(customer => (
                                     <tr key={customer.uuid}>
                                         <td className="fw-semibold">{customer.name}</td>
-                                        <td>{customer.email || "—"}</td>
-                                        <td>{customer.phone || "—"}</td>
-                                        <td>{customer.industry || "—"}</td>
+                                        <td>
+                                            <a href={`tel:${formatPhone(customer.phone)}`} className="hover-text-primary">{formatPhone(customer.phone)}</a>
+                                        </td>
                                         <td>{customer.contact_person || "—"}</td>
+                                        <td>{customer.industry || "—"}</td>
                                         <td>
                                             <div className="d-flex justify-content-end gap-2">
-                                                <Button variant="outline-primary" size="sm" aria-label="Consulter">
+                                                <Button variant="outline-primary" size="sm" aria-label="Consulter" onClick={() => setShowCustomer(customer)}>
                                                     <Eye size={16} />
                                                 </Button>
 
@@ -111,7 +186,7 @@ export default function CustomersList() {
                                                     <Pencil size={16} />
                                                 </Button>
 
-                                                <Button variant="outline-danger" size="sm" aria-label="Supprimer">
+                                                <Button variant="outline-danger" size="sm" aria-label="Supprimer" onClick={() => setDeleteCustomer(customer)}>
                                                     <Trash2 size={16} />
                                                 </Button>
                                             </div>
@@ -123,6 +198,9 @@ export default function CustomersList() {
                     </Table>
                 </Card.Body>
             </Card>
+
+            <DeleteCustomerDialog customer={deleteCustomer} onClose={() => setDeleteCustomer(null)} />
+            <CustomerDetailDialog customer={showCustomer} onClose={() => setShowCustomer(null)} />
         </>
     )
 }

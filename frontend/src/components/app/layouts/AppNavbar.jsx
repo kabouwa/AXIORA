@@ -14,7 +14,7 @@ const links = [
     { label: "Clients",           allowedRoles: ["manager",], path: paths.customers.index,  Icon: Building2 },
     { label: "Missions",          allowedRoles: ["manager",], path: paths.missions,         Icon: BriefcaseBusiness },
     { label: "Consultants",       allowedRoles: ["manager",], path: paths.consultants,      Icon: Users },
-    { label: "Affectations",      allowedRoles: ["manager",], path: paths.assignments,      Icon: ClipboardList },
+    { label: "Affectations",      allowedRoles: ["manager", "consultant"], path: paths.assignments,      Icon: ClipboardList },
     { label: "Feuilles de temps", allowedRoles: ["manager", "consultant"], path: paths.timesheets,       Icon: Clock },
 ];
 
