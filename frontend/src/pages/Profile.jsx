@@ -28,7 +28,7 @@ export default function Profile() {
             <title>{user.name} | AXIORA</title>
             <div className="mb-4">
                 <h2 className="fw-bold d-flex align-items-center gap-2">
-                    <CircleUserRound size={20} /> Mon Profil
+                    <CircleUserRound size={30} /> Mon Profil
                 </h2>
                 <p className="text-slate-500">Consultez vos informations personnelles et professionnelles.</p>
             </div>
@@ -52,7 +52,7 @@ export default function Profile() {
             <Card className="rounded-4 animate-slide-up">
                 <Card.Body className="p-4">
                     <div className="d-flex align-items-center gap-2 mb-3">
-                        <CircleUserRound size={22} className="text-primary" />
+                        <CircleUserRound size={25} className="text-primary" />
                         <h5 className="fw-semibold m-0">Informations personnelles</h5>
                     </div>
 
