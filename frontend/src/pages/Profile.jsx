@@ -1,14 +1,11 @@
 import { Card, Row, Col, Badge } from "react-bootstrap";
 import { CircleUserRound } from "lucide-react";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { authUserSelector } from "@/store/auth/authSelectors";
 import '@/styles/profile.css';
 import LoadingScreen from "@/components/shared/LoadingScreen";
-import { useEffect } from "react";
-import { fetchAuthUser } from "@/store/auth/authThunks.";
 
 export default function Profile() {
-    const dispatch = useDispatch();
     const user = useSelector(authUserSelector);
 
     if (!user) {
@@ -30,7 +27,9 @@ export default function Profile() {
         <div>
             <title>{user.name} | AXIORA</title>
             <div className="mb-4">
-                <h2 className="fw-bold">Mon Profil</h2>
+                <h2 className="fw-bold d-flex align-items-center gap-2">
+                    <CircleUserRound size={20} /> Mon Profil
+                </h2>
                 <p className="text-slate-500">Consultez vos informations personnelles et professionnelles.</p>
             </div>
 

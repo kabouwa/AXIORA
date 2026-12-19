@@ -29,7 +29,7 @@ export default function AppLayout() {
             <main className="flex-grow-1" style={{ minWidth: 0 }}>
                 <AppHeader sidebarOpened={sidebarOpened} onToggleSidebar={onToggleSidebar} />
 
-                <div className="p-3 p-lg-5">
+                <div className="p-4 p-lg-5">
                     <Outlet />
                 </div>
 

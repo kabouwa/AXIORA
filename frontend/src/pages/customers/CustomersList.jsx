@@ -120,12 +120,12 @@ export default function CustomersList() {
 
             <Card className="rounded-4 animate-slide-up">
                 <Card.Body>
-                    <div className="d-flex gap-2">
-                        <div className="input-icon flex-grow-1">
+                    <div className="d-flex flex-column flex-lg-row gap-2 align-items-end">
+                        <div className="input-icon flex-grow-1 w-100">
                             <Search size={20} />
                             <Form.Control placeholder="Rechercher un client..." disabled={loading || originalCustomersList === null} value={search} onChange={e => setSearch(e.target.value)} />
                         </div>
-                        <Dropdown>
+                        <Dropdown >
                             <Dropdown.Toggle variant="primary" className="h-100">
                                 Industries
                             </Dropdown.Toggle>
