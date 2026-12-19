@@ -25,7 +25,7 @@ export default function AppHeader({ sidebarOpened = false, onToggleSidebar }) {
     };
 
     return (
-        <Navbar className="bg-white border-bottom" style={{ minHeight: '70px'}}>
+        <Navbar className="bg-blur border-bottom position-fixed z-3" style={{ minHeight: '70px', transition: 'width 0.3s', width: sidebarOpened & innerWidth > 768 ? 'calc(100% - 300px)'  :'100%'}}>
             <Container fluid className="px-3 px-lg-4">
 
                 <div className="d-flex align-items-center gap-3">
