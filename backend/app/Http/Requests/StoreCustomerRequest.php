@@ -13,7 +13,7 @@ class StoreCustomerRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:10'],
+            'phone' => ['nullable', 'string', 'regex:/^0[567][0-9]{8}$/D'],
             'address' => ['nullable', 'string', 'max:16000'],
             'contact_person' => ['nullable', 'string', 'max:255'],
             'industry' => ['nullable', 'string', 'max:150'],

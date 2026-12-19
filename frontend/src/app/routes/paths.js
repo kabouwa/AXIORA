@@ -16,6 +16,12 @@ export const paths = {
 
     profile: p('profile'),
 
+    users: {
+        index: p('users'),
+        create: p('users/create'),
+        update: (uuid = ':uuid') => p(`users/${uuid}/edit`),
+    },
+
     customers: {
         index: p('customers'),
         create: p('customers/create'),
@@ -23,8 +29,6 @@ export const paths = {
     },
 
     missions: p('missions'),
-
-    consultants: p('consultants'),
 
     assignments: p('assignments'),
 

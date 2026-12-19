@@ -10,12 +10,10 @@ export const fetchCustomers = createAsyncThunk(
             const response = await api.get('customers');
             return response.data['data'];
         }catch(error) {
-            return rejectWithValue(error?.response?.data ?? {
-                message: serverErrorMessage
-            });
+            return rejectWithValue(error?.response?.data ?? { message: serverErrorMessage });
         }
     }
-)
+);
 
 export const fetchCustomer = createAsyncThunk(
     "customers/show",
@@ -24,12 +22,10 @@ export const fetchCustomer = createAsyncThunk(
             const response = await api.get(`customers/${uuid}`);
             return response.data['data'];
         }catch(error) {
-            return rejectWithValue(error?.response?.data ?? {
-                message: serverErrorMessage
-            });
+            return rejectWithValue(error?.response?.data ?? { message: serverErrorMessage });
         }
     }
-)
+);
 
 export const createCustomer = createAsyncThunk(
     "customers/create",
@@ -38,12 +34,10 @@ export const createCustomer = createAsyncThunk(
             const response = await api.post('customers', body);
             return response.data;
         }catch(error) {
-            return rejectWithValue(error?.response?.data ?? {
-                message: serverErrorMessage
-            });
+            return rejectWithValue(error?.response?.data ?? { message: serverErrorMessage });
         }
     }
-)
+);
 
 export const updateCustomer = createAsyncThunk(
     "customers/update",
@@ -52,12 +46,10 @@ export const updateCustomer = createAsyncThunk(
             const response = await api.put(`customers/${uuid}`, body);
             return response.data;
         }catch(error) {
-            return rejectWithValue(error?.response?.data ?? {
-                message: serverErrorMessage
-            });
+            return rejectWithValue(error?.response?.data ?? { message: serverErrorMessage });
         }
     }
-)
+);
 
 export const deleteCustomer = createAsyncThunk(
     "customers/delete",
@@ -66,9 +58,7 @@ export const deleteCustomer = createAsyncThunk(
             const response = await api.delete(`customers/${uuid}`);
             return response.data.success;
         }catch(error) {
-            return rejectWithValue(error?.response?.data ?? {
-                message: serverErrorMessage
-            });
+            return rejectWithValue(error?.response?.data ?? { message: serverErrorMessage });
         }
     }
-)
+);

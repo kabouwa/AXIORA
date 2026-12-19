@@ -27,6 +27,11 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
+            'phone' => fake()->regexify('0[567][0-9]{8}'),
+            'specialty' => fake()->randomElement([
+                'Audit financier', 'Gestion de projet', 'Marketing digital', 'Analyse de données',
+                'Ressources humaines', 'Stratégie commerciale', 'Logistique', 'Contrôle de gestion',
+            ]),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'role' => UserRole::Consultant,

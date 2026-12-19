@@ -26,10 +26,10 @@ Créer `.env` uniquement s’il est absent. Le seeder est facultatif, réservé 
 
 | Compte de démonstration | Rôle |
 | --- | --- |
-| `manager@example.test` | Responsable |
-| `consultant-a@example.test` | Consultant |
+| `mohammed@mail.com` | Responsable |
+| `consultant@mail.com` | Consultant |
 
-Les deux comptes fixes et les treize comptes générés utilisent `Axiora-Demo-2026!`. Les comptes de production doivent être provisionnés séparément avec des mots de passe propres à l’environnement.
+Les deux comptes fixes et les 28 comptes générés utilisent `password`. Les comptes de production doivent être provisionnés séparément avec des mots de passe propres à l’environnement.
 
 ## Organisation
 

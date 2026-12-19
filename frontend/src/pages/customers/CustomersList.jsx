@@ -1,17 +1,18 @@
 import { customersSelector } from "@/store/customers/customersSelector";
-import { fetchCustomers } from "@/store/customers/customersThunk";
+import { deleteCustomer, fetchCustomers } from "@/store/customers/customersThunk";
 import { Building2, Plus, Search, Eye, Pencil, Trash2, CircleAlert, RefreshCw, CircleCheckBig } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Button, Card, Form, Table, Spinner, Alert, Dropdown } from "react-bootstrap";
-import DeleteCustomerDialog from "@/components/app/customers/DeleteCustomerDialog";
 import { Link, useSearchParams } from "react-router-dom";
-import CustomerDetailDialog from "@/components/app/customers/CustomerDetailDialog";
+import CustomerDetailsDialog from "@/components/app/customers/CustomerDetailsDialog";
 import { formatPhone } from "@/utils/phone";
 import { paths } from "@/app/routes/paths";
+import DeleteDialog from "@/components/shared/dialogs/DeleteDialog";
+import { useSuccessMessages } from "@/hooks/useSuccessMessages";
 
 export default function CustomersList() {
-    const [deleteCustomer, setDeleteCustomer] = useState(null);
+    const [customerToDelete, setCustomerToDelete] = useState(null);
     const [showCustomer, setShowCustomer] = useState({});
 
     const dispatch = useDispatch();
@@ -68,33 +69,36 @@ export default function CustomersList() {
 
     const industries = !originalCustomersList ? [] : [...new Set(originalCustomersList.map(({ industry }) => industry))];
 
-    const [successMessages, setSuccessMessages] = useState(() => ({
+    const { successMessages, hideSuccessMessage, showSuccessMessage } = useSuccessMessages({
         created: {
-            show: sessionStorage.getItem("created") === "1",
+            show: sessionStorage.getItem("customer_created") === "1",
             label: "Le client a été créé avec succès."
         },
         updated: {
-            show: sessionStorage.getItem("created") === "1",
+            show: sessionStorage.getItem("customer_updated") === "1",
             label: "Le client a été modifé avec succès."
         },
         deleted: {
             show: false,
             label: "Le client a été supprimé avec succès."
         }
-    }));
+    });
 
     useEffect(() => {
-        sessionStorage.removeItem("created");
+        sessionStorage.removeItem("customer_created");
+        sessionStorage.removeItem("customer_updated");
     }, []);
 
-    const showSuccessMessage = key => {
-        setSuccessMessages(prev => ({
-            ...prev,
-            [key]: {
-                ...prev[key],
-                show: true
+    const handleDeleteCustomer= async () => {
+       if (!customerToDelete?.uuid) return;
+       try {
+           const success = await dispatch(deleteCustomer(customerToDelete.uuid)).unwrap();
+           if (success === true) {
+                showSuccessMessage("deleted");
             }
-        }));
+       } catch (e) { e }finally {
+           setCustomerToDelete(null);
+       }
     };
 
     return (
@@ -135,7 +139,7 @@ export default function CustomersList() {
 
             {Object.entries(successMessages).map( ([key, alert]) => alert.show ? (
                 <div className="animate-expand-down" key={key}>
-                    <Alert variant="success" className="d-flex align-items-start gap-2 rounded-3 fade fw-semibold" dismissible>
+                    <Alert variant="success" className="d-flex align-items-start gap-2 rounded-3 fade fw-semibold" dismissible onClose={() => hideSuccessMessage(key)}>
                         <CircleCheckBig size={20} className="flex-shrink-0 mt-1" /> {alert.label}
                     </Alert>
                 </div>
@@ -143,7 +147,7 @@ export default function CustomersList() {
 
             <Card className="rounded-4 animate-slide-up">
                 <Card.Body>
-                    <div className="d-flex flex-column flex-lg-row gap-2 align-items-end">
+                    <div className="d-flex flex-column flex-md-row gap-2 align-items-end align-items-md-stretch">
                         <div className="input-icon flex-grow-1 w-100">
                             <Search size={20} />
                             <Form.Control placeholder="Rechercher un client..." disabled={loading || originalCustomersList === null} value={search} onChange={e => setSearch(e.target.value)} />
@@ -224,7 +228,7 @@ export default function CustomersList() {
                                                     <Pencil size={16} />
                                                 </Button>
 
-                                                <Button variant="outline-danger" size="sm" aria-label="Supprimer" onClick={() => setDeleteCustomer(customer)}>
+                                                <Button variant="outline-danger" size="sm" aria-label="Supprimer" onClick={() => setCustomerToDelete(customer)}>
                                                     <Trash2 size={16} />
                                                 </Button>
                                             </div>
@@ -237,8 +241,14 @@ export default function CustomersList() {
                 </Card.Body>
             </Card>
 
-            <DeleteCustomerDialog customer={deleteCustomer} onClose={() => setDeleteCustomer(null)} onSuccess={() => showSuccessMessage("deleted")} />
-            <CustomerDetailDialog customer={showCustomer} onClose={() => setShowCustomer({})} />
+            <CustomerDetailsDialog customer={showCustomer} onClose={() => setShowCustomer({})} />
+            <DeleteDialog show={!!customerToDelete?.uuid} 
+                title="Supprimer un client"
+                message={(<>Êtes-vous sûr de vouloir supprimer le client <strong>{customerToDelete?.name}</strong></>)} 
+                loading={loading}
+                onClose={() => setCustomerToDelete(null)}
+                onConfirm={handleDeleteCustomer}
+                />
         </>
     )
 }

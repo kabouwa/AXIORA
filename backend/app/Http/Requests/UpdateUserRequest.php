@@ -26,7 +26,7 @@ class UpdateUserRequest extends FormRequest
             'email' => ['sometimes', 'required', 'email', 'max:255', $email],
             'role' => ['sometimes', 'required', Rule::enum(UserRole::class)],
             'specialty' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', 'regex:/^0[567][0-9]{8}$/D'],
         ];
     }
 }

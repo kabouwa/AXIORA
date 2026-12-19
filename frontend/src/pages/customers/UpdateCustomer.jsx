@@ -4,7 +4,7 @@ import useForm from "@/hooks/useForm";
 import NotFound from "@/pages/errors/NotFound";
 import TooManyRequestsScreen from "@/pages/errors/TooManyRequestsScreen";
 import { customersSelector } from "@/store/customers/customersSelector";
-import { clearCustomer, clearCustomerErrors, setCustomerErrors } from "@/store/customers/customersSlice";
+import { clearCustomerErrors, setCustomerErrors } from "@/store/customers/customersSlice";
 import { fetchCustomer, updateCustomer } from "@/store/customers/customersThunk";
 import { ArrowLeft, Building2, ContactRound, CircleAlert, Save } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -19,7 +19,7 @@ export default function UpdateCustomer() {
     const { loading, errors } = useSelector(customersSelector);
     const [customer, setCustomer] = useState(null);
     const [fetching, setFetching] = useState(true);
-    const { setForm, onChange, onSubmit } = useForm({
+    const { setForm, onChange, onSubmit, isDirty } = useForm({
         name: "",
         email: "",
         phone: "",
@@ -46,7 +46,6 @@ export default function UpdateCustomer() {
                 });
 
                 setCustomer(data);
-                dispatch(clearCustomer());
             } catch (error) {
                 console.error(error);
             } finally {
@@ -99,7 +98,7 @@ export default function UpdateCustomer() {
 
         try {
             await dispatch(updateCustomer({uuid, body: data})).unwrap();
-            sessionStorage.setItem('updated', '1');
+            sessionStorage.setItem('customer_updated', '1');
             navigate(paths.customers.index);
         }catch(e){ e }
     }
@@ -237,12 +236,12 @@ export default function UpdateCustomer() {
                 <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 animate-fade-in">
                     <small className="text-slate-500">* Champ obligatoire</small>
 
-                    <div className="d-flex gap-2">
+                    <div className="flex-grow-1 d-flex flex-column flex-md-row gap-2 justify-content-end">
                         <Button variant="outline-secondary" disabled={loading} as={Link} to={paths.customers.index}>
                             Annuler
                         </Button>
 
-                        <Button type="submit" disabled={loading} className="d-flex align-items-center gap-2">
+                        <Button type="submit" disabled={loading || !isDirty} className="d-flex align-items-center gap-2">
                             {loading ? <Spinner animation="border" size="sm" /> : <Save size={18} />}
                             {loading ? "Modification en cours..." : "Enregistrer les modifications"}
                         </Button>

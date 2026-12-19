@@ -12,7 +12,7 @@ const customerAvatarStyle = {
     color: "var(--primary)"
 };
 
-export default function CustomerDetailDialog({ customer= {}, onClose }) {    
+export default function CustomerDetailsDialog({ customer= {}, onClose }) {    
     const informations = [
         { label: "Raison sociale", value: customer.name },
         { label: "Secteur d'activité", value: customer.industry },

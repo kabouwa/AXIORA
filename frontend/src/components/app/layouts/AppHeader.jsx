@@ -6,7 +6,7 @@ import { authUserSelector } from "@/store/auth/authSelectors";
 import { logout } from "@/store/auth/authThunks.";
 import { paths } from "@/app/routes/paths";
 import Skeleton from "@/components/shared/Skeleton";
-import './header.css';
+import UserAvatar from "@/components/shared/UserAvatar";
 
 export default function AppHeader({ sidebarOpened = false, onToggleSidebar }) {
     const user = useSelector(authUserSelector);
@@ -25,7 +25,7 @@ export default function AppHeader({ sidebarOpened = false, onToggleSidebar }) {
     };
 
     return (
-        <Navbar className="bg-blur border-bottom position-fixed z-3" style={{ minHeight: '70px', transition: 'width 0.3s', width: sidebarOpened & innerWidth > 768 ? 'calc(100% - 300px)'  :'100%'}}>
+        <Navbar className="bg-blur border-bottom position-fixed z-3" style={{ minHeight: '70px', transition: 'width 0.3s', width: sidebarOpened & innerWidth > 980 ? 'calc(100% - 300px)'  :'100%'}}>
             <Container fluid className="px-3 px-lg-4">
 
                 <div className="d-flex align-items-center gap-3">
@@ -39,11 +39,11 @@ export default function AppHeader({ sidebarOpened = false, onToggleSidebar }) {
                 </div>
 
                 <Dropdown align="end">
-                    <Dropdown.Toggle variant="light"  className="app-user-toggle" >
-                        <div className="user-avatar">
+                    <Dropdown.Toggle variant="light" className="gap-3 py-2 px-3" >
+                        <UserAvatar size={40} fontSize={20}>
                             {user ? user?.name?.charAt(0).toUpperCase() : <Spinner />}
-                        </div>
-
+                        </UserAvatar>
+                            
                         <div className="text-start d-none d-sm-block">
                             <div className="fw-semibold">
                                 {user ? user?.name : <Skeleton width="80px" />}

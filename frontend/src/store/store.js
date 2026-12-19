@@ -1,11 +1,13 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
+import { logout } from "./auth/authThunks.";
 import authSlice from "./auth/authSlice";
 import customersSlice from './customers/customersSlice';
-import { logout } from "@/store/auth/authThunks.";
+import usersSlice from './users/usersSlice';
 
 const appReducers = combineReducers({
     auth: authSlice,
-    customers: customersSlice
+    users: usersSlice,
+    customers: customersSlice,
 });
 
 const  routeReducer = (state, action) => {

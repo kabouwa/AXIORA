@@ -1,12 +1,17 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 
 const useForm = (initialData= {}, errorsReducer= null) => {
-    const form = useRef({ ...initialData });
     const dispatch = useDispatch();
 
+    const originalData = useRef({ ...initialData });
+    const form = useRef({ ...initialData });
+    const [isDirty, setIsDirty] = useState(false);
+
     const setForm = useCallback(data => {
+        originalData.current = { ...data };
         form.current = { ...data };
+        setIsDirty(false);
     }, []);
 
     const onChange = e => {
@@ -22,6 +27,13 @@ const useForm = (initialData= {}, errorsReducer= null) => {
             default:
                 form.current[name] = value?.trim();
         }
+
+        setIsDirty(
+            Object.keys(form.current).some(
+                key => form.current[key] !== originalData.current[key]
+            )
+        )
+
     }
 
     const onSubmit = callback => e => {
@@ -29,7 +41,7 @@ const useForm = (initialData= {}, errorsReducer= null) => {
         callback({ ...form.current });
     }
 
-    return { form, setForm, onChange, onSubmit };
+    return { form, setForm, isDirty, onChange, onSubmit };
 }
 
 export default useForm;

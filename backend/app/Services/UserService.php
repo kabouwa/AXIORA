@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Support\BusinessRule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class UserService
 {
@@ -42,7 +43,13 @@ class UserService
     public function password(User $actor, User $user, array $data): User
     {
         return DB::transaction(function () use ($actor, $user, $data): User {
-            $actor->lockForApiWrite();
+            $actor = $actor->lockForApiWrite();
+            if (! Hash::check($data['current_password'], $actor->password)) {
+                throw ValidationException::withMessages([
+                    'current_password' => 'Votre mot de passe actuel est incorrect.',
+                ]);
+            }
+
             $user = User::query()->lockForUpdate()->findOrFail($user->id);
             $user->update(['password' => Hash::make($data['password'])]);
             $user->tokens()->delete();

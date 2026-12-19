@@ -4,7 +4,6 @@ import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
     customers: null,
-    customer: null,
     loading: false,
     errors: {},
 };
@@ -21,9 +20,6 @@ const customersSlice = createSlice({
         },
         setCustomerError(state, action) {
             state.errors["message"] = action.payload;
-        },
-        clearCustomer(state) {
-            state.customer = null;
         }
     },
 
@@ -46,12 +42,10 @@ const customersSlice = createSlice({
             // Fetch customer
             .addCase(fetchCustomer.pending, state => {
                 state.loading = true;
-                state.customer = null;
                 state.errors = {};
             })
-            .addCase(fetchCustomer.fulfilled, (state, action) => {
+            .addCase(fetchCustomer.fulfilled, state => {
                 state.loading = false;
-                state.customer = action.payload;
             })
             .addCase(fetchCustomer.rejected, (state, action) => {
                 state.loading = false;
@@ -105,6 +99,6 @@ const customersSlice = createSlice({
     }
 });
 
-export const { clearCustomerErrors, setCustomerErrors, setCustomerError, clearCustomer } = customersSlice.actions;
+export const { clearCustomerErrors, setCustomerErrors, setCustomerError } = customersSlice.actions;
 
 export default customersSlice.reducer;

@@ -27,8 +27,8 @@ class StoreUserRequest extends FormRequest
             'email' => ['required', 'email', 'max:255', $email],
             'role' => ['required', Rule::enum(UserRole::class)],
             'specialty' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'password' => ['required', 'string', 'confirmed', 'min:12', 'max:255', new PasswordByteLimit],
+            'phone' => ['nullable', 'string', 'regex:/^0[567][0-9]{8}$/D'],
+            'password' => ['required', 'string', 'confirmed', 'min:8', 'max:255', new PasswordByteLimit],
             'password_confirmation' => ['required', 'string'],
         ];
     }

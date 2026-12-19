@@ -16,7 +16,11 @@ return [
     'in' => 'La valeur de :attribute est invalide.',
     'enum' => 'La valeur de :attribute est invalide.',
     'date_format' => 'Le champ :attribute doit respecter le format :format.',
+    'custom' => [
+        'phone' => ['regex' => 'Le numéro de téléphone doit contenir 10 chiffres et commencer par 05, 06 ou 07.'],
+    ],
     'attributes' => [
+        'phone' => 'téléphone',
         'name' => 'nom',
         'email' => 'adresse électronique',
         'password' => 'mot de passe',

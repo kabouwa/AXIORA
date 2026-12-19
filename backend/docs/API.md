@@ -12,7 +12,7 @@ Exemple Bash avec le compte de démonstration :
 api=http://localhost:8000
 token=$(curl -fsS "$api/api/v1/auth/login" \
   -H 'Accept: application/json' -H 'Content-Type: application/json' \
-  -d '{"email":"manager@example.test","password":"Axiora-Demo-2026!"}' | jq -r '.data.token')
+  -d '{"email":"mohammed@mail.com","password":"password"}' | jq -r '.data.token')
 curl -fsS "$api/api/v1/auth/me" -H 'Accept: application/json' -H "Authorization: Bearer $token"
 curl -fsS -X POST "$api/api/v1/auth/logout" -H 'Accept: application/json' -H "Authorization: Bearer $token"
 ```
@@ -25,6 +25,8 @@ Les routes sous /api/v1 partagent une limite de 10 requêtes par minute. Au dép
 
 ## Routes
 
+Le téléphone des utilisateurs et des clients est facultatif. Lorsqu’il est renseigné, il doit contenir dix chiffres et commencer par 05, 06 ou 07.
+
 Les noms entre accolades représentent toujours des UUID et les collections sont ordonnées de façon déterministe. M désigne le responsable, C le consultant. Le périmètre du consultant se limite à ses propres affectations, missions associées et déclarations.
 
 | Méthode | Route | Accès | Corps ou résultat |
@@ -35,7 +37,7 @@ Les noms entre accolades représentent toujours des UUID et les collections sont
 | GET | `/api/v1/auth/me` | M/C | Compte courant |
 | GET / POST | `/api/v1/users` | M | Liste / `name`, `email`, `role`, `specialty?`, `phone?`, `password`, `password_confirmation` |
 | GET / PUT / PATCH / DELETE | `/api/v1/users/{user}` | M | Détail / nom, email, rôle, spécialité ou téléphone / suppression sous conditions |
-| PATCH | `/api/v1/users/{user}/password` | M | `password`, `password_confirmation` |
+| PATCH | `/api/v1/users/{user}/password` | M | `current_password` du responsable connecté, `password` et `password_confirmation` du compte cible |
 | GET / POST | `/api/v1/customers` | M | Liste / `name`, `email`, `phone?`, `address?`, `contact_person?`, `industry?` |
 | GET / PUT / PATCH / DELETE | `/api/v1/customers/{customer}` | M | Détail / champs du client / suppression sous conditions |
 | GET | `/api/v1/missions` | M/C | Liste |

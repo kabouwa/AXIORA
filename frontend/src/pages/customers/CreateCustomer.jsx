@@ -12,7 +12,7 @@ export default function CreateCustomer() {
     const navigate = useNavigate();
     const dispatch = useDispatch();
     const { loading, errors} = useSelector(customersSelector);
-    const { onChange, onSubmit } = useForm({
+    const { onChange, onSubmit, isDirty } = useForm({
         name: "",
         email: "",
         phone: "",
@@ -63,7 +63,7 @@ export default function CreateCustomer() {
 
         try {
             await dispatch(createCustomer(data)).unwrap();
-            sessionStorage.setItem('created', '1');
+            sessionStorage.setItem('customer_created', '1');
             navigate(paths.customers.index);
         }catch(e){ e }
     }
@@ -181,12 +181,12 @@ export default function CreateCustomer() {
                 <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 animate-fade-in">
                     <small className="text-slate-500">* Champ obligatoire</small>
 
-                    <div className="d-flex gap-2">
+                    <div className="flex-grow-1 d-flex flex-column flex-md-row gap-2 justify-content-end">
                         <Button variant="outline-secondary" disabled={loading} as={Link} to={paths.customers.index}>
                             Annuler
                         </Button>
 
-                        <Button type="submit" disabled={loading} className="d-flex align-items-center gap-2">
+                        <Button type="submit" disabled={loading || !isDirty} className="d-flex align-items-center gap-2">
                             {loading ? <Spinner animation="border" size="sm" /> : <Plus size={18} />}
                             {loading ? "Création en cours..." : "Créer le client"}
                         </Button>

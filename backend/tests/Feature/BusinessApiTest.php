@@ -11,6 +11,7 @@ use App\Models\Mission;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -21,7 +22,7 @@ class BusinessApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        $this->withoutMiddleware(ThrottleRequests::class);
         $this->freezeTime();
     }
 
@@ -72,18 +73,25 @@ class BusinessApiTest extends TestCase
         $this->patchJson('/api/v1/users/'.$manager->uuid, ['role' => 'consultant'])->assertConflict()->assertJsonPath('code', 'BR-11');
         $this->deleteJson('/api/v1/users/'.$manager->uuid)->assertConflict();
         $new = ['password' => 'my-test-password-2', 'password_confirmation' => 'my-test-password-2'];
-        $this->patchJson('/api/v1/users/'.$uuid.'/password', $new)->assertOk();
+        $url = '/api/v1/users/'.$uuid.'/password';
+        $this->patchJson($url, $new)->assertUnprocessable()->assertJsonValidationErrors('current_password');
+        $this->patchJson($url, $new + ['current_password' => $password['password']])
+            ->assertUnprocessable()->assertJsonValidationErrors('current_password');
+        $this->assertSame($target->password, $target->fresh()->password);
+        $this->assertSame(1, $target->tokens()->count());
+
+        $this->patchJson($url, $new + ['current_password' => 'password'])->assertOk();
         $target->refresh();
 
         $this->app['auth']->forgetGuards();
         $this->withToken($oldToken);
-        $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+        $this->getJson('/api/v1/auth/user')->assertUnauthorized();
         $this->app['auth']->forgetGuards();
         $this->postJson('/api/v1/auth/login', ['email' => $target->email, 'password' => $password['password']])->assertUnprocessable();
         $this->postJson('/api/v1/auth/login', ['email' => $target->email, 'password' => $new['password']])->assertCreated();
         $this->asUser($target);
-        $this->patchJson('/api/v1/users/'.$uuid, ['name' => 'Interdit'])->assertForbidden()->assertJsonPath('code', 'BR-11');
-        $this->patchJson('/api/v1/users/'.$manager->uuid.'/password', $new)->assertForbidden();
+        $this->patchJson('/api/v1/users/'.$uuid, ['name' => 'Interdit'])->assertForbidden()->assertJsonPath('code', 'FORBIDDEN');
+        $this->patchJson('/api/v1/users/'.$manager->uuid.'/password', $new + ['current_password' => $new['password']])->assertForbidden();
 
         $this->asUser($manager);
         $this->deleteJson('/api/v1/users/'.$uuid)->assertOk()->assertJsonPath('data', null);
@@ -222,14 +230,41 @@ class BusinessApiTest extends TestCase
         $this->assertDatabaseCount('timesheets', 5);
     }
 
+    public function test_moroccan_phone_numbers_on_create_and_update(): void
+    {
+        $this->asUser(User::factory()->create(['role' => UserRole::Manager]));
+        foreach (['users', 'customers'] as $resource) {
+            $url = '/api/v1/'.$resource;
+            $data = ['name' => 'Test', 'email' => 'demo@example.test'];
+            if ($resource === 'users') {
+                $data += ['role' => 'consultant', 'password' => 'Test-password-123', 'password_confirmation' => 'Test-password-123'];
+            }
+            $this->postJson($url, $data + ['phone' => '0412345678'])->assertUnprocessable()->assertJsonValidationErrors('phone');
+            $uuid = $this->postJson($url, $data + ['phone' => '0512345678'])->assertCreated()->json('data.uuid');
+            foreach (['061234567', '07123456789', '061234567x', '+212612345678'] as $invalid) {
+                $this->patchJson($url.'/'.$uuid, ['phone' => $invalid])->assertUnprocessable()->assertJsonValidationErrors('phone');
+            }
+            foreach (['0612345678', '0712345678'] as $phone) {
+                $this->patchJson($url.'/'.$uuid, ['phone' => $phone])->assertOk()->assertJsonPath('data.phone', $phone);
+            }
+        }
+    }
+
     public function test_demo_seed_preserves_review_states_and_restricts_foreign_keys(): void
     {
         $this->seed();
-        $this->assertDatabaseCount('users', 15);
-        $this->assertDatabaseCount('missions', 36);
-        $this->assertDatabaseCount('customers', 12);
-        $this->assertDatabaseCount('assignments', 144);
-        $this->assertDatabaseCount('timesheets', 288);
+        $this->assertDatabaseCount('users', 30);
+        foreach (User::all() as $user) {
+            $this->assertMatchesRegularExpression('/^0[567][0-9]{8}$/D', $user->phone);
+            $this->assertNotEmpty($user->specialty);
+        }
+        foreach (Customer::all() as $customer) {
+            $this->assertMatchesRegularExpression('/^0[567][0-9]{8}$/D', $customer->phone);
+        }
+        $this->assertDatabaseCount('missions', 50);
+        $this->assertDatabaseCount('customers', 50);
+        $this->assertDatabaseCount('assignments', 50);
+        $this->assertDatabaseCount('timesheets', 50);
         $this->assertDatabaseHas('timesheets', ['status' => TimesheetStatus::Approved->value]);
         $this->assertDatabaseHas('timesheets', ['status' => TimesheetStatus::Rejected->value]);
         $this->expectException(QueryException::class);
