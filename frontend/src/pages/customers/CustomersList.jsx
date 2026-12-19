@@ -147,26 +147,31 @@ export default function CustomersList() {
 
             <Card className="rounded-4 animate-slide-up">
                 <Card.Body>
-                    <div className="d-flex flex-column flex-md-row gap-2 align-items-end align-items-md-stretch">
-                        <div className="input-icon flex-grow-1 w-100">
+                    <div className="d-flex flex-column flex-md-row gap-2">
+                        <div className="input-icon flex-grow-1">
                             <Search size={20} />
                             <Form.Control placeholder="Rechercher un client..." disabled={loading || originalCustomersList === null} value={search} onChange={e => setSearch(e.target.value)} />
                         </div>
-                        <Dropdown >
-                            <Dropdown.Toggle variant="primary" className="h-100">
-                                Industries
+
+                        <Dropdown>
+                            <Dropdown.Toggle variant="outline-primary" className="w-100 h-100" disabled={loading || originalCustomersList === null}>
+                                {industryFilter || "Tous les secteurs"}
                             </Dropdown.Toggle>
-                            <Dropdown.Menu>
+
+                            <Dropdown.Menu align="end">
+                                <Dropdown.Item active={!industryFilter} onClick={() => setIndustry("")}>
+                                    Tous les secteurs
+                                </Dropdown.Item>
+
+                                <Dropdown.Divider />
+
                                 {industries.map(industry => (
-                                    <Dropdown.Item key={industry} onClick={() => setIndustry(industry)} className={industry === industryFilter ? 'bg-primary text-white' : ''} >
+                                    <Dropdown.Item key={industry} active={industry === industryFilter} onClick={() => setIndustry(industry)}>
                                         {industry}
                                     </Dropdown.Item>
                                 ))}
-                                <Dropdown.Divider />
-                                <Dropdown.Item className="text-primary" onClick={() => setIndustry('')}>Reset</Dropdown.Item>
                             </Dropdown.Menu>
                         </Dropdown>
-
                     </div>
 
                     {customers !== null && (

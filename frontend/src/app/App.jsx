@@ -5,15 +5,15 @@ import { store } from "@/store/store"
 import { Provider } from "react-redux"
 
 export default function App() {
-  const online = useOnline();
+    const online = useOnline();
 
-  if (!online) {
-    return <OfflineScreen />
-  }
+    if (!online) {
+        return <OfflineScreen />
+    }
 
-  return (
-    <Provider store={store}>
-      <AppRoutes />
-    </Provider>
-  )
+    return (
+        <Provider store={store}>
+            <AppRoutes />
+        </Provider>
+    )
 }

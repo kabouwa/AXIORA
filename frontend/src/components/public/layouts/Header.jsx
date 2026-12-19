@@ -1,12 +1,16 @@
 import { paths } from "@/app/routes/paths";
 import MenuIcon from "@/assets/icons/Menu";
 import { images } from "@/assets/images/images";
+import { isAuthenticatedSelector } from "@/store/auth/authSelectors";
 import { ArrowRight } from "lucide-react";
 import { Container, Image, Nav, Navbar, NavbarBrand } from "react-bootstrap";
+import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 
 
 export default function Header() {
+    const isAuthenticated = useSelector(isAuthenticatedSelector);
+
     return (
         <header className="border-bottom bg-surface sticky-top bg-blur">
             <Navbar expand="lg">
@@ -38,7 +42,7 @@ export default function Header() {
                                 Pourquoi AXIORA ?
                             </a>
 
-                            <Link to={paths.dashboard} className="btn btn-primary btn-sm w-100">
+                            <Link to={isAuthenticated ? paths.dashboard : paths.login} className="btn btn-primary btn-sm w-100">
                                 Espace de gestion <ArrowRight strokeWidth={2.5} />
                             </Link>
                         </Nav>

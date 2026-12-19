@@ -12,6 +12,9 @@ import Dashboard from "@/pages/Dashboard";
 import NotFound from "@/pages/errors/NotFound";
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
+import CreateMission from "@/pages/missions/CreateMission";
+import MissionsList from "@/pages/missions/MissionsList";
+import UpdateMission from "@/pages/missions/UpdateMission";
 import Profile from "@/pages/Profile";
 import CreateUser from "@/pages/users/CreateUser";
 import UpdateUser from "@/pages/users/UpdateUser";
@@ -37,6 +40,11 @@ export default function AppRoutes() {
                     <Route path={paths.customers.index} element={<RolePermission allowedRoles={roles.manager} children={<CustomersList />} /> } />
                     <Route path={paths.customers.create} element={<RolePermission allowedRoles={roles.manager} children={<CreateCustomer />} /> } />
                     <Route path={paths.customers.update()} element={<RolePermission allowedRoles={roles.manager} children={<UpdateCustomer />} /> } />
+                    
+                    {/* Missions */}
+                    <Route path={paths.missions.index} element={<RolePermission allowedRoles={roles.manager} children={<MissionsList />} /> } />
+                    <Route path={paths.missions.create} element={<RolePermission allowedRoles={roles.manager} children={<CreateMission />} /> } />
+                    <Route path={paths.missions.update()} element={<RolePermission allowedRoles={roles.manager} children={<UpdateMission />} /> } />
 
                     <Route path="/app/*" element={<NotFound />} />
                 </Route>

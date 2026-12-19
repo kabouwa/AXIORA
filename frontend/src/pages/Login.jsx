@@ -6,7 +6,7 @@ import useForm from "@/hooks/useForm";
 import { useDispatch, useSelector } from "react-redux";
 import { login } from "@/store/auth/authThunks.";
 import { userErrorsSelector, userLoadingSelector } from "@/store/auth/authSelectors";
-import { clearErrors, setError } from "@/store/auth/authSlice";
+import { clearErrors, setErrors } from "@/store/auth/authSlice";
 import { useEffect, useState } from "react";
 
 export default function Login() {
@@ -20,19 +20,36 @@ export default function Login() {
         password: ""
     }, clearErrors);
     
-    const validate = data => data.email.length >= 5 && data.password.length >= 8;
-    
-    const handleForm = async (data) => {
-        if (!validate(data)) {
-            dispatch(setError('Tous les champs sont obligatoires.'));
-            return;
+    const validate = data => {
+        const validationErrors = {};
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!data.email) {
+            validationErrors.email = ["L'adresse e-mail est obligatoire."];
+        } else if (!emailRegex.test(data.email)) {
+            validationErrors.email = ["L'adresse e-mail est invalide."];
         }
 
-        try{
+        if (!data.password) {
+            validationErrors.password = ["Le mot de passe est obligatoire."];
+        } else if (data.password.length < 8) {
+            validationErrors.password = ["Le mot de passe doit contenir au moins 8 caractères."];
+        }
+
+        dispatch(setErrors(validationErrors));
+
+        return Object.keys(validationErrors).length === 0;
+    };
+    
+    const handleForm = async data => {
+        if (!validate(data)) return;
+
+        try {
             await dispatch(login(data)).unwrap();
             navigate(paths.dashboard, { replace: true });
-        }catch(error) { error }
-    }
+        } catch (error) { error }
+    };
     
     const [showLogoutMessage, setShowLogoutMessage] = useState(() => Boolean(sessionStorage.getItem("logout")));
 
@@ -75,29 +92,32 @@ export default function Login() {
 
                                 <Form.Group className="mb-3" controlId="email">
                                     <Form.Label>Adresse e-mail</Form.Label>
+
                                     <div className="input-icon">
                                         <Mail size={18} />
                                         <Form.Control onChange={onChange} type="email" name="email" placeholder="nom@axiora.com" autoComplete="username" required isInvalid={!!errors?.errors?.email} />
                                     </div>
-                                    <Form.Control.Feedback type="invalid">{errors?.errors?.email?.[0]}</Form.Control.Feedback>
 
-                                    {(errors?.errors?.email[0]) && (
-                                        <small className="text-danger">{errors?.errors?.email?.[0]}</small>
-                                    )}
+                                    <Form.Control.Feedback type="invalid" className={errors?.errors?.email ? "d-block" : ""}>
+                                        {errors?.errors?.email?.[0]}
+                                    </Form.Control.Feedback>
                                 </Form.Group>
 
                                 <Form.Group className="mb-4" controlId="password">
                                     <Form.Label>Mot de passe</Form.Label>
+
                                     <div className="input-icon">
                                         <Lock size={18} />
-                                        <Form.Control onChange={onChange} type={showPassword ? "text" : "password"} name="password" placeholder="Votre mot de passe" autoComplete="current-password" required />
-                                        <button type="button" className="input-action" onClick={() => setShowPassword(prev => !prev)} aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}>
+                                        <Form.Control onChange={onChange} type={showPassword ? "text" : "password"} name="password" placeholder="Votre mot de passe" autoComplete="current-password" required isInvalid={!!errors?.errors?.password} style={{ paddingRight: "65px" }} />
+
+                                        <button type="button" className="input-action me-3" onClick={() => setShowPassword(prev => !prev)} aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}>
                                             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                                         </button>
                                     </div>
-                                    {(errors?.errors?.password?.[0]) && (
-                                        <small className="text-danger">{errors?.errors?.password?.[0]}</small>
-                                    )}
+
+                                    <Form.Control.Feedback type="invalid" className={errors?.errors?.password ? "d-block" : ""}>
+                                        {errors?.errors?.password?.[0]}
+                                    </Form.Control.Feedback>
                                 </Form.Group>
 
                                 <button type="submit" className="btn btn-primary w-100 justify-content-center" disabled={loading}>

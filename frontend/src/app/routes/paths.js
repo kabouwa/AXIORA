@@ -28,7 +28,11 @@ export const paths = {
         update: (uuid = ':uuid') => p(`customers/${uuid}/edit`),
     },
 
-    missions: p('missions'),
+    missions: {
+        index: p('missions'),
+        create: p('missions/create'),
+        update: (uuid = ':uuid') => p(`missions/${uuid}/edit`),
+    },
 
     assignments: p('assignments'),
 
