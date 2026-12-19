@@ -18,7 +18,7 @@ export default function Login() {
     const { onChange, onSubmit }  = useForm({
         email: "",
         password: ""
-    });
+    }, clearErrors);
     
     const validate = data => data.email.length >= 5 && data.password.length >= 8;
     
@@ -71,7 +71,7 @@ export default function Login() {
                             )}
 
                             <Form method="POST" action={paths.dashboard} noValidate 
-                                onSubmit={onSubmit(handleForm)} onChange={() => {dispatch(clearErrors())}}>
+                                onSubmit={onSubmit(handleForm)}>
 
                                 <Form.Group className="mb-3" controlId="email">
                                     <Form.Label>Adresse e-mail</Form.Label>

@@ -1,13 +1,14 @@
 import { customersSelector } from "@/store/customers/customersSelector";
 import { fetchCustomers } from "@/store/customers/customersThunk";
-import { Building2, Plus, Search, Eye, Pencil, Trash2, CircleAlert, RefreshCw } from "lucide-react";
+import { Building2, Plus, Search, Eye, Pencil, Trash2, CircleAlert, RefreshCw, CircleCheckBig } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Button, Card, Form, Table, Spinner, Alert, Dropdown } from "react-bootstrap";
 import DeleteCustomerDialog from "@/components/app/customers/DeleteCustomerDialog";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import CustomerDetailDialog from "@/components/app/customers/CustomerDetailDialog";
 import { formatPhone } from "@/utils/phone";
+import { paths } from "@/app/routes/paths";
 
 export default function CustomersList() {
     const [deleteCustomer, setDeleteCustomer] = useState(null);
@@ -67,6 +68,11 @@ export default function CustomersList() {
 
     const industries = !originalCustomersList ? [] : [...new Set(originalCustomersList.map(({ industry }) => industry))];
 
+    const showCreatedMessage = sessionStorage.getItem("created") === "1";
+    if (showCreatedMessage) {
+        sessionStorage.removeItem('created');
+    }
+
     return (
         <>
             <title>Clients | AXIORA</title>
@@ -80,7 +86,7 @@ export default function CustomersList() {
                     </p>
                 </div>
 
-                <Button className="d-flex align-items-center gap-2">
+                <Button className="d-flex align-items-center gap-2" as={Link} to={paths.customers.create}>
                     <Plus size={20} /> Nouveau client
                 </Button>
             </div>
@@ -100,6 +106,15 @@ export default function CustomersList() {
                             ) : null}
                         </Alert>
                     </div>
+                </div>
+            )}
+
+            {showCreatedMessage && (
+                <div className="animate-expand-down">
+                    <Alert variant="success" className="d-flex align-items-start gap-2 rounded-3 mt-4 fade fw-semibold">
+                        <CircleCheckBig size={20} className="flex-shrink-0 mt-1" />
+                        Le client a été crée avec succès.
+                    </Alert>
                 </div>
             )}
 
@@ -182,7 +197,7 @@ export default function CustomersList() {
                                                     <Eye size={16} />
                                                 </Button>
 
-                                                <Button variant="outline-secondary" size="sm" aria-label="Modifier">
+                                                <Button variant="outline-secondary" size="sm" aria-label="Modifier" as={Link} to={paths.customers.update(customer.uuid)}>
                                                     <Pencil size={16} />
                                                 </Button>
 

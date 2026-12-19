@@ -11,7 +11,17 @@ const initialState = {
 const customersSlice = createSlice({
     initialState,
     name: "customers",
-    reducers: {},
+    reducers: {
+        clearCustomerErrors(state) {
+            state.errors = {};
+        },
+        setCustomerErrors(state, action) {
+            state.errors["errors"] = action.payload;
+        },
+        setCustomerError(state, action) {
+            state.errors["message"] = action.payload;
+        }
+    },
 
     extraReducers: builder => {
         builder
@@ -65,9 +75,9 @@ const customersSlice = createSlice({
             .addCase(deleteCustomer.fulfilled, (state, action) => {
                 state.loading = false;
 
-                // if (action.payload === true) {
-                //     state.customers = null;
-                // }
+                if (action.payload === true) {
+                    state.customers = null;
+                }
             })
             .addCase(deleteCustomer.rejected, (state, action) => {
                 state.loading = false;
@@ -75,5 +85,7 @@ const customersSlice = createSlice({
             })
     }
 });
+
+export const { clearCustomerErrors, setCustomerErrors, setCustomerError } = customersSlice.actions;
 
 export default customersSlice.reducer;
