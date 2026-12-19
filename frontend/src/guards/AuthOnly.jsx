@@ -16,14 +16,16 @@ export default function AuthOnly({ children }) {
     const errors = useSelector(userErrorsSelector);
 
     useEffect(() => {
-        const token = localStorage.getItem(TOKEN_KEY);
-
-        if (token && !isAuthenticated) {
-            dispatch(fetchAuthUser())
-            .finally(() => setChecking(false));
-        }else{
-            setChecking(false);
-        }
+        (() => {
+            const token = localStorage.getItem(TOKEN_KEY);
+    
+            if (token && !isAuthenticated) {
+                dispatch(fetchAuthUser())
+                .finally(() => setChecking(false));
+            }else{
+                setChecking(false);
+            }
+        })();
     }, [isAuthenticated, dispatch]);
 
     if (checking) {
